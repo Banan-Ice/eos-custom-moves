@@ -1,0 +1,224 @@
+; ------------------------------------------------------------------------------
+; ABSORB
+; ---
+; [Action]
+; Foe : Deals damage and restores HP up to 50% of the damage dealt.
+; Ally : Reduces the target's HP to 1 and inflicts Heal Block.
+;		 Restores HP up to 50% of the HP lost by the target.
+; 
+; If an enemy faints or an ally is targeted, generates and picks up
+; a Reviver Seed, then seals this move.
+; ---
+; Target : Everyone
+; Range  : Front
+; ------------------------------------------------------------------------------
+
+.relativeinclude on
+.nds
+.arm
+
+.definelabel MaxSize, 0x2598
+
+; For EU
+.include "lib/stdlib_eu.asm"
+.include "lib/dunlib_eu.asm"
+.definelabel MoveStartAddress, 0x02330B74
+.definelabel MoveJumpAddress, 0x0233310C
+
+.definelabel TryInflictHealBlockStatus, 0x02319008
+.definelabel PlayEffectAnimationEntityStandard, 0x22E4C98
+.definelabel SetMessageLogGroupStartFlag, 0x234BC24
+
+; File creation
+.create "./code_out.bin", 0x02330B74
+	.org MoveStartAddress
+	.area MaxSize
+
+	;-----------------------------------------------------------------;
+	;                          MOVE EFFECT                            ;
+	;-----------------------------------------------------------------;
+
+Absorb:
+
+		; Check if target is ally or foe
+		mov r0, r9
+		mov r1, r4
+		bl IsTargetAlly
+		cmp r0,#1
+		beq @@ally_target
+
+@@foe_target:
+
+		; Deal damage
+		mov r0,r9
+		mov r1,r4
+		mov r2,r8
+		mov r3,#0x100
+		bl DealMoveDamage
+
+		; No damage dealt
+		cmp r0,#0
+		ble @@end_move
+
+		sub sp,sp,#8
+
+		; Heal user for half the damage dealt
+		mov r2,r0,lsr #1
+		mov r0,r9
+		mov r1,r9
+		mov r3,#1
+        str r3,[sp]
+		mov r3,#0
+		bl RaiseHP
+
+		; Check if user and target are still alive
+		mov r0,r9
+		mov r1,r4
+		mov r2,#100
+		bl RandomChanceUT
+
+		; No faint detected
+		cmp r0,#0
+		bne @@foe_cleanup
+
+		; Spawn/pick up Reviver Seed and seal Absorb.
+		bl Animation_SpawnPickUpReviverSeed_SealMove
+
+		b @@foe_cleanup
+
+@@ally_target:
+
+        ; Determine how much HP can be removed without fainting the ally.
+        ldr r0,[r4,#0xB4]
+        ldrsh r0,[r0,#0x10]
+        subs r10,r0,#1              ; Leave the target at 1 HP
+        ble @@already_one_hp
+
+        sub sp,sp,#8
+
+        ; Deal move-based fixed damage.
+        mov r0,r9       
+        mov r1,r4             
+        mov r2,r8               
+        mov r3,r10                 
+        bl DealMoveFixedDamage
+
+        ; Do not heal, inflict Heal Block, or spawn a seed if no HP was lost.
+        cmp r0,#0
+        ble @@ally_cleanup
+
+        ; Heal user by half the actual HP loss.
+        mov r2,r0,lsr #1
+        mov r0,r9
+        mov r1,r9
+        mov r3,#1
+        str r3,[sp]                 ; Fail message flag
+        mov r3,#0                   ; Max HP raise
+        bl RaiseHP
+
+        ; Inflict Heal Block on the ally.
+        mov r0,r9
+        mov r1,r4
+        mov r2,#1
+        mov r3,#0
+        bl TryInflictHealBlockStatus
+
+        ; Spawn/pick up Reviver Seed and seal Absorb.
+        bl Animation_SpawnPickUpReviverSeed_SealMove
+		
+        b @@ally_cleanup
+
+@@already_one_hp:
+
+		; Set string:0 to target's name
+		mov r0,#0
+		mov r1,r4
+		mov r2,#0
+		bl ChangeString
+
+		mov r0,r9
+		ldr r1,=one_hp_msg
+		bl SendMessageWithStringLog
+
+		b @@end_move
+
+@@foe_cleanup:
+
+		add sp,sp,#8
+
+		b @@end_move
+	
+@@ally_cleanup:
+
+        add sp,sp,#8
+
+		b @@end_move
+
+@@end_move:
+
+		; ACTION: Restore PP
+        mov r0,r9
+		bl RestoreAllPPIfNeeded
+
+		b MoveJumpAddress
+
+	;-----------------------------------------------------------------;
+	;                           FUNCTIONS                             ;
+	;-----------------------------------------------------------------;
+
+.include "lib/SpawnAndPickUpItem.asm"
+.include "lib/RestoreAllPPIfNeeded.asm"
+.include "lib/IsTargetAlly.asm"
+.include "lib/DealMoveDamage.asm"
+.include "lib/DealMoveFixedDamage.asm"
+.include "lib/SealUniqueAction.asm"
+
+Animation_SpawnPickUpReviverSeed_SealMove:
+
+		push {r4,lr}
+
+		; Play animation
+		mov r0,r9
+		ldr r1,=186
+		bl PlayEffectAnimationEntityStandard
+
+		; Start a new message group.
+        mov r0,#1
+        bl SetMessageLogGroupStartFlag
+
+		mov r0,r9
+		ldr r1,=reviver_seed_msg
+		bl SendMessageWithStringLog
+
+		; Spawn and pick up Reviver Seed
+		mov r0,r9
+		mov r1,0x49		; Reviver Seed
+		bl SpawnAndPickUpItem
+
+		; Seal move
+		mov r0,r8
+		bl SealUniqueAction
+
+		mov r0,r9
+		ldr r1,=move_sealed_msg
+		bl SendMessageWithStringLog
+
+		pop {r4,pc}
+
+		.pool
+
+	;-----------------------------------------------------------------;
+	;                            STRING                               ;
+	;-----------------------------------------------------------------;
+
+reviver_seed_msg:
+    .asciiz "A Reviver Seed was harvested!"
+
+one_hp_msg:
+    .asciiz "[string:0] couldn't lose any more HP!"
+
+move_sealed_msg:
+    .asciiz "Absorb was sealed!"
+
+	.endarea
+.close

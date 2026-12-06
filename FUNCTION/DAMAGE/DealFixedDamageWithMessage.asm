@@ -34,16 +34,28 @@ DealFixedDamageWithMessage:
     ; r2: Damage source
     ; r3: Custom message string pointer
     ;
-    ; return: void
+    ; return r0: Net HP lost (max(0, HP before - HP after))
     ; ------------------------------------------------------------------------------
 
-        push {r4-r8,lr}
+        push {r4-r10,lr}
         sub sp,sp,#0xE0
 
         mov r4,r0                  ; Target
         mov r5,r1                  ; Damage amount
         mov r6,r2                  ; Damage source
         mov r7,r3                  ; Custom message
+
+        ; Save HP before damage; skip invalid or fainted targets.
+        cmp r4,#0
+        beq @@skip
+        cmp r5,#0
+        ble @@skip
+        ldr r0,[r4,#0xB4]
+        cmp r0,#0
+        beq @@skip
+        ldrsh r9,[r0,#0x10]
+        cmp r9,#0
+        ble @@skip
 
         ; Initialize damage_data at sp + 0x10
         add r0,sp,#0x10
@@ -98,7 +110,29 @@ DealFixedDamageWithMessage:
 
         bl ApplyDamageAndEffects
 
+        ; Return net HP lost after all native damage/revival processing.
+        ldr r0,[r4,#0xB4]
+        cmp r0,#0
+        beq @@zero_hp_after
+        ldrsh r0,[r0,#0x10]
+        cmp r0,#0
+        movlt r0,#0
+        b @@compute_loss
+
+    @@zero_hp_after:
+        mov r0,#0
+
+    @@compute_loss:
+        sub r0,r9,r0
+        cmp r0,#0
+        movlt r0,#0
+        b @@end
+
+    @@skip:
+        mov r0,#0
+
+    @@end:
         add sp,sp,#0xE0
-        pop {r4-r8,pc}
+        pop {r4-r10,pc}
 
 .pool

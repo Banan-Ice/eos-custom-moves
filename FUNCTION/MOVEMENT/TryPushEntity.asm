@@ -34,8 +34,8 @@
     ;.include "lib/MoveForwardOneTile.asm"
     ;.include "lib/CheckTileTriggers.asm"
     ;.include "lib/TryTerrainSplash.asm"
-    ;.include "lib/DealFixedDamage.asm"
-    ;.include "lib/DealTargetFractionHP.asm"
+    ;.include "lib/DealFixedDamageWithMessage.asm"
+    ;.include "lib/DealTargetFractionHPWithMessage.asm"
     ;.include "lib/DealCollisionDamage.asm"
     ;.include "lib/SendTargetMessage.asm"
     ;.include "lib/WaterTilePenalty.asm"
@@ -158,23 +158,29 @@ TryPushEntity:
 
     @@animate_collision:
 
+        ; Play the pushed monster's collision movement.
         mov r0,r5
         mov r1,r8
         bl AnimatePushCollision
 
-        ; Both targets receive damage based on remaining push distance.
-        cmp r10,#0
-        beq @@damage_target
-        mov r0,r10                    ; Obstructing monster
-        mov r1,r6                     ; Remaining tiles
-        bl DealCollisionDamage
-
-    @@damage_target:
-
+        ; Damage and animate the pushed monster FIRST.
         mov r0,r5                     ; Pushed monster
         mov r1,r6                     ; Remaining tiles
+        cmp r10,#0
+        moveq r2,#COLLISION_WALL      ; Wall/terrain obstruction
+        movne r2,#COLLISION_MONSTER   ; Another monster blocks the tile
         bl DealCollisionDamage
 
+        ; Damage and animate the blocking monster SECOND.
+        cmp r10,#0
+        beq @@after_collision_damage
+
+        mov r0,r10                    ; Blocking monster
+        mov r1,r6                     ; Remaining tiles
+        mov r2,#COLLISION_BLOCKER
+        bl DealCollisionDamage
+
+    @@after_collision_damage:
         cmp r11,#0                    ; No movement -> no terrain penalty
         beq @@end
 

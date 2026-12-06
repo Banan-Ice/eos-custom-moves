@@ -26,13 +26,13 @@ DealTargetFractionHPWithMessage:
     ; from the net HP difference.
     ;-----------------------------------------------------------------
 
-        push {r4-r10,lr}
+        push {r4-r8,lr}
 
         mov r4,r0                  ; Target
         mov r5,r1                  ; Division exponent
         mov r6,r2                  ; HP reference
         mov r7,r3                  ; Damage source
-        ldr r8,[sp,#32]           ; Custom message (5th argument)
+        ldr r8,[sp,#24]           ; Custom message (5th argument)
 
         ; Validate arguments
         cmp r4,#0
@@ -49,13 +49,13 @@ DealTargetFractionHPWithMessage:
         cmp r0,#0
         beq @@skip
 
-        ; Save current HP
-        ldrsh r9,[r0,#0x10]
-        cmp r9,#0
+        ; Validate current HP
+        ldrsh r1,[r0,#0x10]
+        cmp r1,#0
         ble @@skip
 
         ; Current HP by default
-        mov r1,r9
+        ; r1 already contains current HP.
         cmp r6,#0
         beq @@calculate
 
@@ -80,31 +80,12 @@ DealTargetFractionHPWithMessage:
         mov r3,r8                  ; Custom message
         bl DealFixedDamageWithMessage
 
-        ; Read HP after native damage processing
-        ldr r0,[r4,#0xB4]
-        cmp r0,#0
-        beq @@zero_hp_after
-
-        ldrsh r0,[r0,#0x10]
-        cmp r0,#0
-        movlt r0,#0
-        b @@compute_loss
-
-    @@zero_hp_after:
-        mov r0,#0
-
-    @@compute_loss:
-
-        ; Net HP lost = HP before - HP after
-        sub r0,r9,r0
-        cmp r0,#0
-        movlt r0,#0
         b @@end
 
     @@skip:
         mov r0,#0
 
     @@end:
-        pop {r4-r10,pc}
+        pop {r4-r8,pc}
 
 .pool

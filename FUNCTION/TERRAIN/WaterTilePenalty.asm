@@ -167,13 +167,12 @@ WaterTilePenalty:
 ;-----------------------------------------------------------------;
 
 water_penalty_message_1:
-    .db "[string:0] swallowed a mouthful of water!",0
-    .align 4
+    .asciiz "[string:0] swallowed a mouthful of water!"
 
 water_penalty_message_2:
-    .db "[string:0] is struggling to stay afloat!",0
-    .align 4
+    .asciiz "[string:0] is struggling to stay afloat!"
 
 water_penalty_message_3:
-    .db "[string:0] is drowning!",0
-    .align 4
+    .asciiz "[string:0] is drowning!"
+   
+.align 4

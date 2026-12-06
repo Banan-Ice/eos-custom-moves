@@ -37,7 +37,6 @@
     ;.include "lib/DealFixedDamageWithMessage.asm"
     ;.include "lib/DealTargetFractionHPWithMessage.asm"
     ;.include "lib/DealCollisionDamage.asm"
-    ;.include "lib/SendTargetMessage.asm"
     ;.include "lib/WaterTilePenalty.asm"
     ;.include "lib/LavaTilePenalty.asm"
     ;.include "lib/ChasmTilePenalty.asm"

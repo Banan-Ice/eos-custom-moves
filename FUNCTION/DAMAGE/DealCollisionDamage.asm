@@ -129,13 +129,12 @@ DealCollisionDamage:
 ;-----------------------------------------------------------------
 
 collision_message_wall:
-    .db "[string:0] crashed into a wall!",0
-    .align 4
+    .asciiz "[string:0] crashed into a wall!"
 
 collision_message_monster:
-    .db "[string:0] crashed into another Pokemon!",0
-    .align 4
+    .asciiz "[string:0] crashed into another Pokemon!"
 
 collision_message_blocker:
-    .db "[string:0] was struck by another Pokemon!",0
-    .align 4
+    .asciiz "[string:0] was struck by another Pokemon!"
+
+.align 4

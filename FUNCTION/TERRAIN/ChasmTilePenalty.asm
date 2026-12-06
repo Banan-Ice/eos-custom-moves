@@ -78,5 +78,6 @@ ChasmTilePenalty:
 ;-----------------------------------------------------------------;
 
 chasm_penalty_message:
-    .db "[string:0] plummets into the abyss!",0
-    .align 4
+    .asciiz "[string:0] plummets into the abyss!"
+
+.align 4

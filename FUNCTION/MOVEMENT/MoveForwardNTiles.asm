@@ -1,3 +1,10 @@
+;-----------------------------------------------------------------
+; CUSTOM DEPENDENCIES
+;-----------------------------------------------------------------
+
+    ; .include "CanMoveForward.asm"
+    ; .include "MoveForwardOneTile.asm"
+    ; .include "MoveForwardNTiles.asm"
 
 MoveForwardNTiles:
     ;-----------------------------------------------------------------
@@ -49,10 +56,3 @@ MoveForwardNTiles:
         mov r0,r6
 
         pop {r4-r6,pc}
-
-    ;-----------------------------------------------------------------
-    ; CUSTOM DEPENDENCIES
-    ;-----------------------------------------------------------------
-
-.include "CanMoveForward.asm"
-.include "MoveForwardOneTile.asm"

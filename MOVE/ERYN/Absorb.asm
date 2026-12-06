@@ -2,7 +2,7 @@
 ; ABSORB
 ; ---
 ; [Action]
-; Foe : Deals damage and restores HP up to 50% of the damage dealt.
+; Foe  : Deals damage and restores HP up to 50% of the damage dealt.
 ; Ally : Reduces the target's HP to 1 and inflicts Heal Block.
 ;		 Restores HP up to 50% of the HP lost by the target.
 ; 
@@ -27,7 +27,6 @@
 
 .definelabel TryInflictHealBlockStatus, 0x02319008
 .definelabel PlayEffectAnimationEntityStandard, 0x22E4C98
-.definelabel SetMessageLogGroupStartFlag, 0x234BC24
 
 ; File creation
 .create "./code_out.bin", 0x02330B74
@@ -130,17 +129,14 @@ Absorb:
 
 @@already_one_hp:
 
-		; Set string:0 to target's name
-		mov r0,#0
-		mov r1,r4
-		mov r2,#0
-		bl ChangeString
+        ; Display the target's name in the message.
+        mov r0,r9                  ; Message context
+        ldr r1,=one_hp_msg
+        mov r2,r4                  ; [string:0] = target
+        mov r3,#MESSAGE_STRING_0
+        bl SendMessageCustom
 
-		mov r0,r9
-		ldr r1,=one_hp_msg
-		bl SendMessageWithStringLog
-
-		b @@end_move
+        b @@end_move
 
 @@foe_cleanup:
 
@@ -166,7 +162,9 @@ Absorb:
 	;                           FUNCTIONS                             ;
 	;-----------------------------------------------------------------;
 
+.include "lib/GetTileObjectAtEntity.asm"
 .include "lib/SpawnAndPickUpItem.asm"
+.include "lib/SendMessageCustom.asm"
 .include "lib/RestoreAllPPIfNeeded.asm"
 .include "lib/IsTargetAlly.asm"
 .include "lib/DealMoveDamage.asm"
@@ -177,32 +175,26 @@ Animation_SpawnPickUpReviverSeed_SealMove:
 
 		push {r4,lr}
 
-		; Play animation
+		; Play animation.
 		mov r0,r9
 		ldr r1,=186
 		bl PlayEffectAnimationEntityStandard
 
-		; Start a new message group.
-        mov r0,#1
-        bl SetMessageLogGroupStartFlag
-
+		; Spawn/pick up a Reviver Seed and log success or failure.
 		mov r0,r9
-		ldr r1,=reviver_seed_msg
-		bl SendMessageWithStringLog
-
-		; Spawn and pick up Reviver Seed
-		mov r0,r9
-		mov r1,0x49		; Reviver Seed
+		mov r1,#0x49              ; Reviver Seed
+		mov r2,#0                 ; Harvest message
 		bl SpawnAndPickUpItem
 
-		; Seal move
-		mov r0,r8
+		; Seal the move only if the item was generated.
+		cmp r0,#0
+		beq @@end
+
+		mov r0,r8                  ; Move pointer
+		mov r1,r9                  ; Message context
 		bl SealUniqueAction
 
-		mov r0,r9
-		ldr r1,=move_sealed_msg
-		bl SendMessageWithStringLog
-
+	@@end:
 		pop {r4,pc}
 
 		.pool
@@ -211,14 +203,10 @@ Animation_SpawnPickUpReviverSeed_SealMove:
 	;                            STRING                               ;
 	;-----------------------------------------------------------------;
 
-reviver_seed_msg:
-    .asciiz "A Reviver Seed was harvested!"
-
 one_hp_msg:
     .asciiz "[string:0] couldn't lose any more HP!"
 
-move_sealed_msg:
-    .asciiz "Absorb was sealed!"
+.align 4
 
 	.endarea
 .close

@@ -162,9 +162,9 @@ LavaTilePenalty:
 ;-----------------------------------------------------------------;
 
 lava_penalty_message_1:
-    .db "[string:0] gets its paws scorched!",0
-    .align 4
+    .asciiz "[string:0] gets its paws scorched!"
 
 lava_penalty_message_2:
-    .db "[string:0] succumbs to the scorching heat!",0
-    .align 4
+    .asciiz "[string:0] succumbs to the scorching heat!"
+
+.align 4

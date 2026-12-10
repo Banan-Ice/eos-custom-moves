@@ -2,11 +2,9 @@
 ; CUSTOM DEPENDENCIES (include once in the parent move)
 ;-----------------------------------------------------------------
 
-    ; .include "lib/IsNormalTile.asm"
-    ; .include "lib/IsSecondaryTile.asm"
+    ; .include "lib/GetTileTerrainInfo.asm"
     ; .include "lib/CanForceMoveToTile.asm"
     ; .include "lib/GetPositionAdjacentTile.asm"
-    ; .include "lib/GetEntityAdjacentTile.asm"
     ; .include "lib/FindNearestSafeTileDirection.asm"
 
 FindNearestSafeTileDirection:
@@ -46,21 +44,24 @@ FindNearestSafeTileDirection:
         add r7,r7,r5
         and r7,r7,#7              ; First-step direction
 
-        mov r0,r4
+        add r0,r4,#4
         mov r1,r7
         mov r2,sp
-        bl GetEntityAdjacentTile ; [sp] = entity position + direction
+        bl GetPositionAdjacentTile ; [sp] = entity position + direction
 
         mov r0,r4
         mov r1,sp
+        mov r2,#1                 ; Check monster occupancy
         bl CanForceMoveToTile
         cmp r0,#2
         blt @@direct_next
 
         mov r0,sp
-        bl IsNormalTile
+        bl GetTileTerrainInfo      ; r0 = tile, r1 = terrain type
         cmp r0,#0
-        bne @@found
+        beq @@direct_next
+        cmp r1,#1                 ; Normal terrain only
+        beq @@found
 
     @@direct_next:
         add r6,r6,#1
@@ -79,23 +80,25 @@ FindNearestSafeTileDirection:
         add r7,r7,r5
         and r7,r7,#7              ; Keep FIRST direction in r7
 
-        mov r0,r4
+        add r0,r4,#4
         mov r1,r7
         mov r2,sp
-        bl GetEntityAdjacentTile
+        bl GetPositionAdjacentTile
 
         mov r0,r4
         mov r1,sp
+        mov r2,#1                 ; Check monster occupancy
         bl CanForceMoveToTile
         cmp r0,#2
         blt @@first_step_next
 
-        ; Only water/lava are allowed as intermediate tiles.
+        ; Only secondary terrain is allowed as an intermediate tile.
         mov r0,sp                 ; First-step position
-        mov r1,#0                 ; Do NOT include chasms
-        bl IsSecondaryTile
+        bl GetTileTerrainInfo      ; r0 = tile, r1 = terrain type
         cmp r0,#0
         beq @@first_step_next
+        cmp r1,#2                 ; Secondary (water/lava), not chasm
+        bne @@first_step_next
 
         mov r10,#0
     @@second_step_loop:
@@ -112,14 +115,17 @@ FindNearestSafeTileDirection:
 
         mov r0,r4
         add r1,sp,#4
+        mov r2,#1                 ; Check monster occupancy
         bl CanForceMoveToTile
         cmp r0,#2
         blt @@second_step_next
 
         add r0,sp,#4
-        bl IsNormalTile
+        bl GetTileTerrainInfo      ; r0 = tile, r1 = terrain type
         cmp r0,#0
-        bne @@found               ; r7 still contains FIRST direction
+        beq @@second_step_next
+        cmp r1,#1                 ; Normal terrain only
+        beq @@found               ; r7 still contains FIRST direction
 
     @@second_step_next:
         add r10,r10,#1

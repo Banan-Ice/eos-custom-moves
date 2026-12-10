@@ -114,7 +114,7 @@ LavaTilePenalty:
         bl PlayEffectAnimationEntityStandard
 
         ; Pass custom message as fifth argument.
-        ldr r0,=lava_penalty_message_1
+        ldr r0,=lava_penalty_message_1_table
         str r0,[sp]
 
         ; Deal 50% current HP with message in same log group.
@@ -134,15 +134,11 @@ LavaTilePenalty:
         mov r1,#76
         bl PlayEffectAnimationEntityStandard
 
-        ; Start a new group for the terminal penalty.
-        mov r0,#1
-        bl SetMessageLogGroupStartFlag
-
         ; Deal 999 fixed damage with its custom message.
         mov r0,r4
         ldr r1,=999
         ldr r2,=DAMAGE_SOURCE_UNSEEN_FORCE
-        ldr r3,=lava_penalty_message_2
+        ldr r3,=lava_penalty_message_2_table
         bl DealFixedDamageWithMessage
 
         mov r0,#2
@@ -161,10 +157,26 @@ LavaTilePenalty:
 ;                            STRINGS                              ;
 ;-----------------------------------------------------------------;
 
-lava_penalty_message_1:
-    .asciiz "[string:0] gets its paws scorched!"
+.align 4
+lava_penalty_message_1_table:
+    .word lava_penalty_message_1_en
+    .word lava_penalty_message_1_fr
 
-lava_penalty_message_2:
-    .asciiz "[string:0] succumbs to the scorching heat!"
+    lava_penalty_message_1_en:
+        .asciiz "[string:0] gets its paws scorched!"
+
+    lava_penalty_message_1_fr:
+        .asciiz "[string:0] se brule les pattes !"
+
+.align 4
+lava_penalty_message_2_table:
+    .word lava_penalty_message_2_en
+    .word lava_penalty_message_2_fr
+
+    lava_penalty_message_2_en:
+        .asciiz "[string:0] succumbs to the scorching heat!"
+
+    lava_penalty_message_2_fr:
+        .asciiz "[string:0] succombe a la chaleur étouffante !"
 
 .align 4

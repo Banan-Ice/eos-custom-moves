@@ -18,7 +18,7 @@ DealTargetFractionHPWithMessage:
     ; r2: HP reference
     ;     (0 = current HP, 1 = maximum HP)
     ; r3: Damage source (e.g. 605 = Unseen Force)
-    ; stack[0]: Custom message string pointer
+    ; stack[0]: Bilingual message table pointer [English, French]
     ;
     ; return r0: Net HP lost
     ;
@@ -77,7 +77,7 @@ DealTargetFractionHPWithMessage:
         mov r0,r4                  ; Target
         ; r1 = Calculated damage
         mov r2,r7                  ; Damage source
-        mov r3,r8                  ; Custom message
+        mov r3,r8                  ; Bilingual message table
         bl DealFixedDamageWithMessage
 
         b @@end

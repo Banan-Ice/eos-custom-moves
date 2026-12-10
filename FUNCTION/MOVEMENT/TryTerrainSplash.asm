@@ -11,13 +11,13 @@
 ;-----------------------------------------------------------------
 
     ; .include "lib/GetPositionAdjacentTile.asm"
-    ; .include "lib/GetEntityAdjacentTile.asm"
     ; .include "lib/FindNearestSafeTileDirection.asm"
     ; .include "lib/CanForceMoveToTile.asm"
     ; .include "lib/MoveForwardOneTile.asm"
-    ; .include "lib/AnimateWalkOneTile.asm"
-    ; .include "lib/CheckTileTriggers.asm"
-    ; .include "lib/IsNormalTile.asm"
+    ; .include "lib/MoveForwardOneTileAnimation.asm"
+    ; .include "lib/GetTileTerrainInfo.asm"
+    ; .include "lib/GetEntityDirection.asm"
+    ; .include "lib/TryTerrainSplash.asm"
 
 TryTerrainSplash:
     ;-----------------------------------------------------------------
@@ -29,7 +29,7 @@ TryTerrainSplash:
     ; r1: Maximum safe-path search distance (1 or 2)
     ;
     ; return r0: 1 = moved
-    ;            0 = blocked / no valid destination
+    ;            0 = blocked / immobilized / no valid destination
     ;-----------------------------------------------------------------
 
         push {r4-r8,lr}
@@ -40,12 +40,12 @@ TryTerrainSplash:
         cmp r4,#0
         beq @@fail
 
-        ; Read current facing
-        ldr r0,[r4,#0xB4]         ; Monster struct
+        ; Read current facing.
+        mov r0,r4
+        bl GetEntityDirection
         cmp r0,#0
-        beq @@fail
-        ldrb r5,[r0,#0x4C]        ; Current facing
-        and r5,r5,#7
+        blt @@fail
+        mov r5,r0                  ; Current facing
 
         ; Find the first direction of a safe route within maxDistance.
         mov r0,r4
@@ -65,11 +65,12 @@ TryTerrainSplash:
         mov r8,#0                  ; Direction already validated
 
     @@calculate_destination:
+    
         ; Calculate adjacent destination from the selected direction.
-        mov r0,r4                  ; Entity pointer
+        add r0,r4,#4               ; Entity position pointer
         mov r1,r6                  ; Chosen direction
         mov r2,sp                  ; Output position (X, Y)
-        bl GetEntityAdjacentTile
+        bl GetPositionAdjacentTile
 
         ; Only the fallback direction requires an accessibility check.
         ; A safe-path direction was already validated by pathfinding.
@@ -77,31 +78,34 @@ TryTerrainSplash:
         beq @@inspect_terrain
         mov r0,r4
         mov r1,sp
+        mov r2,#1                  ; Check monster occupancy
         bl CanForceMoveToTile
         cmp r0,#2
         blt @@fail
 
     @@inspect_terrain:
 
+        ; Only normal destination tiles should trigger native tile effects.
         mov r0,sp
-        bl IsNormalTile
-        mov r7,r0                  ; 1 = normal terrain, 0 = otherwise
+        bl GetTileTerrainInfo
+        cmp r0,#0
+        beq @@fail
+        cmp r1,#1                  ; Normal terrain
+        moveq r7,#1
+        movne r7,#0
 
-        ; Face the chosen direction, then animate one tile of movement.
+        ; Face the chosen direction before moving.
         mov r0,r4
         mov r1,r6
         bl MakeMonsterIdleInDirection
 
+        ; The callee handles immobilization and (optional) tile triggers.
         mov r0,r4
-        ldrsh r1,[sp]
-        ldrsh r2,[sp,#2]
-        bl MoveForwardOneTile 
-
-        ; Native tile triggers can warp monsters on secondary terrain.
-        cmp r7,#0
-        beq @@success
-        mov r0,r4
-        bl CheckTileTriggers
+        mov r1,r7                  ; Trigger effects only on normal terrain
+        mov r2,#12
+        bl MoveForwardOneTile
+        cmp r0,#0
+        beq @@fail
 
     @@success:
         mov r0,#1

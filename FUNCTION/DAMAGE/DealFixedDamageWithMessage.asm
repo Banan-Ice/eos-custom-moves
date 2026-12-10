@@ -11,6 +11,12 @@
     .ifndef ApplyDamageAndEffects
         .definelabel ApplyDamageAndEffects, 0x2309068
     .endif
+    .ifndef SetPreprocessorArgsStringToName
+        .definelabel SetPreprocessorArgsStringToName, 0x02300E38
+    .endif
+    .ifndef GetLanguageType
+        .definelabel GetLanguageType, 0x02020688
+    .endif
     .ifndef LogMessage
         .definelabel LogMessage, 0x234C108
     .endif
@@ -32,7 +38,7 @@ DealFixedDamageWithMessage:
     ; r0: Target entity pointer
     ; r1: Damage amount
     ; r2: Damage source
-    ; r3: Custom message string pointer
+    ; r3: Bilingual message table pointer [English, French]
     ;
     ; return r0: Net HP lost (max(0, HP before - HP after))
     ; ------------------------------------------------------------------------------
@@ -43,7 +49,7 @@ DealFixedDamageWithMessage:
         mov r4,r0                  ; Target
         mov r5,r1                  ; Damage amount
         mov r6,r2                  ; Damage source
-        mov r7,r3                  ; Custom message
+        mov r7,r3                  ; Bilingual message table
 
         ; Save HP before damage; skip invalid or fainted targets.
         cmp r4,#0
@@ -66,16 +72,27 @@ DealFixedDamageWithMessage:
         bl CreateTemporaryEntity
         add r8,sp,#0x24            ; Temporary entity pointer
 
-        ; Set [string:0] to the target's name
-        mov r0,#0
-        mov r1,r4
-        mov r2,#0
-        bl ChangeString
+        ; Start a new message group for this collision.
+        mov r0,#1
+        bl SetMessageLogGroupStartFlag
 
-        ; Log custom message with temporary entity
-        mov r0,r8                  ; Same attacker as damage
-        mov r1,r7                  ; Custom message
-        mov r2,#1                  ; Show popup
+        ; Set [string:0] to the target's name.
+        mov r0,#0                   ; Global message preprocessor
+        mov r1,#0                   ; [string:0]
+        ldr r2,[r4,#0xB4]           ; Target monster struct
+        mov r3,#0                   ; Unused
+        str r3,[sp]                 ; Fifth arg: normal monster name
+        bl SetPreprocessorArgsStringToName
+
+        ; Select message language (English default, French = 2).
+        bl GetLanguageType
+        cmp r0,#2
+        ldreq r1,[r7,#4]            ; French string pointer
+        ldrne r1,[r7]               ; English string pointer
+
+        ; Log custom message with temporary entity.
+        mov r0,r8                   ; Same attacker as damage
+        mov r2,#1                   ; Show popup
         bl LogMessage
 
         ; Keep next message in the same group

@@ -6,8 +6,8 @@
 ; Ally : Reduces the target's HP to 1 and inflicts Heal Block.
 ;		 Restores HP up to 50% of the HP lost by the target.
 ; 
-; If an enemy faints or an ally is targeted, generates and picks up
-; a Reviver Seed, then seals this move.
+; If an enemy faints or an ally is targeted, adds a Reviver Seed
+; directly to the Treasure Bag, then seals this move on success.
 ; ---
 ; Target : Everyone
 ; Range  : Front
@@ -46,7 +46,7 @@ Absorb:
 		cmp r0,#1
 		beq @@ally_target
 
-@@foe_target:
+	@@foe_target:
 
 		; Deal damage
 		mov r0,r9
@@ -80,8 +80,8 @@ Absorb:
 		cmp r0,#0
 		bne @@foe_cleanup
 
-		; Spawn/pick up Reviver Seed and seal Absorb.
-		bl Animation_SpawnPickUpReviverSeed_SealMove
+		; Create Reviver Seed in the bag and seal Absorb on success.
+		bl Animation_CreateReviverSeed_SealMove
 
 		b @@foe_cleanup
 
@@ -122,8 +122,8 @@ Absorb:
         mov r3,#0
         bl TryInflictHealBlockStatus
 
-        ; Spawn/pick up Reviver Seed and seal Absorb.
-        bl Animation_SpawnPickUpReviverSeed_SealMove
+        ; Create Reviver Seed in the bag and seal Absorb on success.
+        bl Animation_CreateReviverSeed_SealMove
 		
         b @@ally_cleanup
 
@@ -131,9 +131,9 @@ Absorb:
 
         ; Display the target's name in the message.
         mov r0,r9                  ; Message context
-        ldr r1,=one_hp_msg
+        ldr r1,=one_hp_table
         mov r2,r4                  ; [string:0] = target
-        mov r3,#MESSAGE_STRING_0
+        mov r3,#1
         bl SendMessageCustom
 
         b @@end_move
@@ -162,16 +162,7 @@ Absorb:
 	;                           FUNCTIONS                             ;
 	;-----------------------------------------------------------------;
 
-.include "lib/GetTileObjectAtEntity.asm"
-.include "lib/SpawnAndPickUpItem.asm"
-.include "lib/SendMessageCustom.asm"
-.include "lib/RestoreAllPPIfNeeded.asm"
-.include "lib/IsTargetAlly.asm"
-.include "lib/DealMoveDamage.asm"
-.include "lib/DealMoveFixedDamage.asm"
-.include "lib/SealUniqueAction.asm"
-
-Animation_SpawnPickUpReviverSeed_SealMove:
+Animation_CreateReviverSeed_SealMove:
 
 		push {r4,lr}
 
@@ -180,13 +171,13 @@ Animation_SpawnPickUpReviverSeed_SealMove:
 		ldr r1,=186
 		bl PlayEffectAnimationEntityStandard
 
-		; Spawn/pick up a Reviver Seed and log success or failure.
+		; Add a Reviver Seed directly to the bag; log success or failure.
 		mov r0,r9
 		mov r1,#0x49              ; Reviver Seed
 		mov r2,#0                 ; Harvest message
-		bl SpawnAndPickUpItem
+		bl CreateItemInBag
 
-		; Seal the move only if the item was generated.
+		; Seal the move only if the item was successfully added.
 		cmp r0,#0
 		beq @@end
 
@@ -197,16 +188,29 @@ Animation_SpawnPickUpReviverSeed_SealMove:
 	@@end:
 		pop {r4,pc}
 
-		.pool
+.include "lib/CreateItemInBag.asm"
+.include "lib/SendMessageCustom.asm"
+.include "lib/RestoreAllPPIfNeeded.asm"
+.include "lib/IsTargetAlly.asm"
+.include "lib/DealMoveDamage.asm"
+.include "lib/DealMoveFixedDamage.asm"
+.include "lib/SealUniqueAction.asm"
+.pool
 
 	;-----------------------------------------------------------------;
 	;                            STRING                               ;
 	;-----------------------------------------------------------------;
 
-one_hp_msg:
-    .asciiz "[string:0] couldn't lose any more HP!"
+one_hp_table:
+    .word one_hp_msg_en
+    .word one_hp_msg_fr
+
+	one_hp_msg_en:
+		.asciiz "[string:0] couldn't lose any more HP!"
+
+	one_hp_msg_fr:
+		.asciiz "[string:0] ne peut pas perdre davantage de PV !"
 
 .align 4
-
-	.endarea
+.endarea
 .close

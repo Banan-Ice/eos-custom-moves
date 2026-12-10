@@ -16,16 +16,31 @@
 .endif
 
 
-AnimateWalkOneTile:
+MoveForwardOneTileAnimation:
     ;-----------------------------------------------------------------
-    ; Animates an entity walking one tile forward over 12 frames.
+    ; Animates an entity walking one tile forward over configurable frames.
     ; Does not update logical tile coordinates.
     ;
-    ; r0: entity pointer
+    ; r0: Entity pointer
+    ; r1: Duration in frames (3, 6, 12, 24; otherwise defaults to 12)
     ;-----------------------------------------------------------------
 
         push {r4-r8,lr}
         mov r4,r0
+
+        ; Select duration and power-of-two graphical step.
+        ; 6144 units/tile: 3*2048 = 6*1024 = 12*512 = 24*256.
+        mov r6,#12                 ; Default duration
+        mov r3,#9                  ; Default graphical step (512/frame)
+        cmp r1,#3
+        moveq r6,#3
+        moveq r3,#11               ; 2048/frame
+        cmp r1,#6
+        moveq r6,#6
+        moveq r3,#10               ; 1024/frame
+        cmp r1,#24
+        moveq r6,#24
+        moveq r3,#8                ; 256/frame
 
         ; Get facing direction
         ldr r0,[r4,#0xB4]
@@ -39,17 +54,14 @@ AnimateWalkOneTile:
         ldrsh r8,[r0,#0x2]
 
         ; Convert to graphical units
-        mov r7,r7,lsl #9
-        mov r8,r8,lsl #9
+        mov r7,r7,lsl r3
+        mov r8,r8,lsl r3
 
         ; Start walking animation
         mov r0,r4
         mov r1,#0
         mov r2,r5
         bl ChangeMonsterAnimation
-
-        ; Animate over 12 frames
-        mov r6,#12
 
     @@walk_loop:
         ; Increment graphical position

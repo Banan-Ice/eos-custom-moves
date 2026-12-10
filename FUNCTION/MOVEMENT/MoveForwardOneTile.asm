@@ -1,53 +1,98 @@
+;-----------------------------------------------------------------
+; NATIVE DEPENDENCIES (EU)
+;-----------------------------------------------------------------
 
-.ifndef MoveMonsterToPos
-    .definelabel MoveMonsterToPos, 0x22F8FFC
-.endif
+    .ifndef MoveMonsterToPos
+        .definelabel MoveMonsterToPos, 0x22F8FFC
+    .endif
 
-.ifndef UpdateEntityPixelPos
-    .definelabel UpdateEntityPixelPos, 0x22E2380
-.endif
+    .ifndef UpdateEntityPixelPos
+        .definelabel UpdateEntityPixelPos, 0x22E2380
+    .endif
+
+;-----------------------------------------------------------------
+; CUSTOM DEPENDENCIES
+;-----------------------------------------------------------------
+
+    ; .include "lib/IsEntityImmobilized.asm"
+    ; .include "lib/GetFrontTile.asm"
+    ; .include "lib/MoveForwardOneTileAnimation.asm"
+    ; .include "lib/ResolveEntityArrival.asm"
+    ; .include "lib/MoveForwardOneTile.asm"
 
 MoveForwardOneTile:
     ;-----------------------------------------------------------------
-    ; Moves an entity one tile with walking animation.
-    ; Updates logical and graphical positions.
+    ; Moves an entity one tile in its facing direction.
+    ; Animates movement and updates logical/graphical positions.
+    ; Optionally resolves arrival effects (normal or secondary terrain).
     ;
-    ; Does not check whether the destination is accessible. 
-    ; (used with CanMoveForward.asm)
+    ; Checks whether the entity is immobilized.
+    ; Does NOT check whether the destination is accessible.
+    ; The caller must validate the destination before moving.
     ;
-    ; r0: entity pointer
-    ; r1: front tile X
-    ; r2: front tile Y
+    ; r0: Entity pointer
+    ; r1: Resolve arrival effects (0 = no, nonzero = yes)
+    ; r2: Animation duration (3, 6, 12, 24 frames; otherwise 12)
+    ;
+    ; return r0: 0 = Immobilized / invalid entity
+    ;            1 = Moved, no secondary terrain penalty
+    ;            2 = Moved, at least one secondary terrain penalty
     ;-----------------------------------------------------------------
 
-        push {r4-r6,lr}
+        push {r4-r7,lr}
+        sub sp,sp,#4      
 
-        ; Save arguments
-        mov r4,r0              ; Entity
-        mov r5,r1              ; front tile X
-        mov r6,r2              ; front tile Y
+        mov r4,r0                  ; Entity
+        mov r7,r1                  ; Resolve arrival flag
+        str r2,[sp]                ; Animation duration (survives native calls)
 
-        ; Animate walking forward
+        ; Abort if the entity is immobilized.
         mov r0,r4
-        bl AnimateWalkOneTile
+        bl IsEntityImmobilized
+        cmp r0,#0
+        bne @@fail
 
-        ; Update logical tile position
+        ; Calculate the destination in the facing direction.
+        mov r0,r4
+        bl GetFrontTile
+        mov r5,r0                  ; Front tile X
+        mov r6,r1                  ; Front tile Y
+
+        ; Animate walking forward.
+        mov r0,r4
+        ldr r1,[sp]                ; Animation duration
+        bl MoveForwardOneTileAnimation
+
+        ; Update logical tile position.
         mov r0,r4
         mov r1,r5
         mov r2,r6
         mov r3,#0
         bl MoveMonsterToPos
 
-        ; Synchronize graphical position
+        ; Synchronize graphical position.
         mov r0,r4
         mov r1,#0
         bl UpdateEntityPixelPos
 
-        pop {r4-r6,pc}
+        ; Resolve arrival only if requested.
+        cmp r7,#0
+        beq @@success
+        mov r0,r4
+        bl ResolveEntityArrival
+        cmp r0,#0
+        movne r0,#2                  ; Moved with terrain penalty
+        bne @@end
 
-    ;-----------------------------------------------------------------
-    ; CUSTOM DEPENDENCIES
-    ;-----------------------------------------------------------------
+    @@success:
+        mov r0,#1
+        b @@end
 
-;.include "lib/AnimateWalkOneTile.asm"
+    @@fail:
+        mov r0,#0
 
+    @@end:
+        add sp,sp,#4
+        pop {r4-r7,pc}
+
+.pool

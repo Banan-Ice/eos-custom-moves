@@ -3,8 +3,6 @@
 ; ---
 ; [Bonus Action]
 ; Switches positions with a target.
-; Ally : Raises its Atk and Sp.Atk by one stage.
-; Foe : lowers its Def and Spe.Def by one stage.
 ; ---
 ; Target : Everyone
 ; Range : Line
@@ -21,11 +19,6 @@
 .include "lib/dunlib_eu.asm"
 .definelabel MoveStartAddress, 0x02330B74
 .definelabel MoveJumpAddress, 0x0233310C
-.definelabel DungeonRandInt, 0x22EB448
-.definelabel SwapEntity, 0x022EBB28
-.definelabel GetTileAtEntity, 0x022E1F68
-.definelabel BoostSpeedOneStage, 0x231539C
-.definelabel ApplyAquaRingHealing, 0x2318E48
 
 ; File creation
 .create "./code_out.bin", 0x02330B74
@@ -40,24 +33,10 @@ BatonPass:
 	   
 	    ; Switch position with target
 		mov r0,r9
-		bl GetTileAtEntity
-		mov r10,r0
-		mov r0,r9
 		mov r1,r4
-		mov r2,#0
-		mov r2,#0
-		bl SwapEntity 
-
-		; Check if the swap occured
-		mov r0,r9
-		bl GetTileAtEntity
-		cmp r0,r10
-		moveq r10,#0
-		beq MoveJumpAddress
-
-        mov r0,r9
-        ldr r1,=push_string
-        bl SendMessageWithStringLog
+		mov r2,#1
+		mov r3,#1
+		bl SwapWithEntity 
 
 	@@end_move:
     
@@ -67,16 +46,38 @@ BatonPass:
 
 		b MoveJumpAddress
 
-
 	;-----------------------------------------------------------------;
 	;                           FUNCTIONS                             ;
 	;-----------------------------------------------------------------;
 
+.include "lib/SendMessageCustom.asm"
+.include "lib/IsEntityImmobilized.asm"
+.include "lib/IsEntityAlive.asm"
+.include "lib/IsEntityAirborne.asm"
+.include "lib/IsEntityBurnt.asm"
+.include "lib/GetFrontTile.asm"
+.include "lib/GetEntityDirection.asm"
+.include "lib/GetPositionAdjacentTile.asm"
+.include "lib/GetTileTerrainInfo.asm"
+.include "lib/GetCurrentSecondaryTerrainType.asm"
+.include "lib/GetEntitySecondaryTerrainType.asm"
+.include "lib/CanForceMoveToTile.asm"
+.include "lib/FindNearestSafeTileDirection.asm"
+.include "lib/MoveForwardOneTileAnimation.asm"
+.include "lib/MoveForwardOneTile.asm"
+.include "lib/TryTerrainSplash.asm"
+.include "lib/DealFixedDamageWithMessage.asm"
+.include "lib/DealTargetFractionHP.asm"
+.include "lib/DealTargetFractionHPWithMessage.asm"
+.include "lib/WaterTilePenalty.asm"
+.include "lib/LavaTilePenalty.asm"
+.include "lib/ChasmTilePenalty.asm"
+.include "lib/ApplySecondaryTerrainPenalty.asm"
+.include "lib/CheckTileTriggers.asm"
+.include "lib/ResolveEntityArrival.asm"
+.include "lib/SwapWithEntity.asm"
+.include "lib/BoostSpeedIfNeeded.asm"
 
 		.pool
-
-push_string:
-    .asciiz "test"
-
 	.endarea
 .close

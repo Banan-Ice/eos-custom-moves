@@ -10,6 +10,13 @@
     .definelabel SetMessageLogPreprocessorArgsString, 0x234BCB4
 .endif
 
+;-----------------------------------------------------------------
+; CUSTOM DEPENDENCIES
+;-----------------------------------------------------------------
+
+    ; .include "lib/SendMessageCustom.asm"
+    ; .include "lib/SealUniqueAction.asm"
+
 SealUniqueAction:
     ;-----------------------------------------------------------------
     ; Seals a move and displays its name in the message log.
@@ -44,8 +51,10 @@ SealUniqueAction:
 
         ; Display the message.
         mov r0,r5
-        ldr r1,=move_sealed_msg
-        bl SendMessageWithStringLog
+        ldr r1,=move_sealed_table    ; English / French message table
+        mov r2,#0                    ; No entity-name substitution
+        mov r3,#0                    ; Preserve [string:0] = move name; no new group
+        bl SendMessageCustom
 
     @@end:
         pop {r4-r6,pc}
@@ -56,7 +65,14 @@ SealUniqueAction:
 ; STRINGS
 ;-----------------------------------------------------------------
 
-move_sealed_msg:
-    .asciiz "[string:0] was sealed!"
+move_sealed_table:
+    .word move_sealed_en
+    .word move_sealed_fr
+
+    move_sealed_en:
+        .asciiz "[string:0] was sealed!"
+
+    move_sealed_fr:
+        .asciiz "[string:0] a été scellée !"
 
 .align 4

@@ -92,7 +92,7 @@ WaterTilePenalty:
 
         ; Custom message (5th argument on stack)
         sub sp,sp,#8
-        ldr r0,=water_penalty_message_1
+        ldr r0,=water_penalty_message_1_table
         str r0,[sp]
 
         ; Deal 25% current HP with message
@@ -113,13 +113,9 @@ WaterTilePenalty:
         mov r1,#2
         bl PlayEffectAnimationEntityStandard
 
-        ; Start a new message group
-        mov r0,#1
-        bl SetMessageLogGroupStartFlag
-
         ; Custom message (5th argument on stack)
         sub sp,sp,#8
-        ldr r0,=water_penalty_message_2
+        ldr r0,=water_penalty_message_2_table
         str r0,[sp]
 
         ; Deal 50% current HP with message
@@ -144,7 +140,7 @@ WaterTilePenalty:
         mov r0,r4
         ldr r1,=999
         ldr r2,=DAMAGE_SOURCE_UNSEEN_FORCE
-        ldr r3,=water_penalty_message_3
+        ldr r3,=water_penalty_message_3_table
         bl DealFixedDamageWithMessage
 
         mov r0,#2
@@ -163,16 +159,40 @@ WaterTilePenalty:
 .pool
 
 ;-----------------------------------------------------------------;
-;                            STRING                               ;
+;                            STRINGS                              ;
 ;-----------------------------------------------------------------;
 
-water_penalty_message_1:
-    .asciiz "[string:0] swallowed a mouthful of water!"
+.align 4
+water_penalty_message_1_table:
+    .word water_penalty_message_1_en
+    .word water_penalty_message_1_fr
 
-water_penalty_message_2:
-    .asciiz "[string:0] is struggling to stay afloat!"
+    water_penalty_message_1_en:
+        .asciiz "[string:0] swallowed a mouthful of water!"
 
-water_penalty_message_3:
-    .asciiz "[string:0] is drowning!"
-   
+    water_penalty_message_1_fr:
+        .asciiz "[string:0] boit la tasse !"
+
+.align 4
+water_penalty_message_2_table:
+    .word water_penalty_message_2_en
+    .word water_penalty_message_2_fr
+
+    water_penalty_message_2_en:
+        .asciiz "[string:0] is struggling to stay afloat!"
+
+    water_penalty_message_2_fr:
+        .asciiz "[string:0] lutte pour rester a flot !"
+
+.align 4
+water_penalty_message_3_table:
+    .word water_penalty_message_3_en
+    .word water_penalty_message_3_fr
+
+    water_penalty_message_3_en:
+        .asciiz "[string:0] is drowning!"
+
+    water_penalty_message_3_fr:
+        .asciiz "[string:0] se noie !"
+
 .align 4

@@ -1,47 +1,60 @@
 ;-----------------------------------------------------------------
-; NATIVE DEPENDENCIES
-;-----------------------------------------------------------------
-    .ifndef CanMonsterMoveInDirection
-        .definelabel CanMonsterMoveInDirection, 0x23018A4
-    .endif
-
-;-----------------------------------------------------------------
 ; CUSTOM DEPENDENCIES
 ;-----------------------------------------------------------------
 
-;.include "lib/GetFrontTile.asm"
+    ; .include "lib/GetFrontTile.asm"
+    ; .include "lib/CanForceMoveToTile.asm"
+    ; .include "lib/CanMoveForward.asm"
 
 CanMoveForward:
     ;-----------------------------------------------------------------
-    ; Checks if an entity can move one tile forward.
+    ; Checks whether an entity can move one tile forward, including
+    ; forced-movement exceptions for secondary terrain and chasms.
     ;
-    ; r0: entity pointer
+    ; r0: Entity pointer
     ;
     ; return:
-    ; r0: 1 if movement is possible, 0 otherwise
-    ; r1: front tile X
-    ; r2: front tile Y
+    ;   r0: 1 = destination allowed, 0 = blocked / occupied / invalid
+    ;   r1: Front tile X
+    ;   r2: Front tile Y 
     ;-----------------------------------------------------------------
 
         push {r4-r6,lr}
+        sub sp,sp,#8              ; Destination XY; 8-byte alignment
 
-        ; Save entity pointer
-        mov r4,r0
+        mov r4,r0                  ; Entity pointer
+        cmp r4,#0
+        beq @@invalid
 
-        ; Get forward destination and direction
-        bl GetFrontTile
+        ; Calculate forward destination.
+        bl GetFrontTile           ; r0 = X, r1 = Y, r2 = direction
+        mov r5,r0                 ; Save X for return
+        mov r6,r1                 ; Save Y for return
 
-        ; Save front tile coordinates
-        mov r5,r0              ; front tile X
-        mov r6,r1              ; front tile Y
+        strh r5,[sp]              ; Position X (int16)
+        strh r6,[sp,#2]           ; Position Y (int16)
 
-        ; Check movement availability
-        mov r1,r2              ; Direction
-        mov r0,r4              ; Entity
-        bl CanMonsterMoveInDirection
+        ; Allow normal tiles and secondary/chasm terrain exceptions,
+        ; but reject walls and other monsters.
+        mov r0,r4
+        mov r1,sp                 ; Destination position pointer
+        mov r2,#1                 ; Check monster occupancy
+        bl CanForceMoveToTile     ; 0=blocked, 1=occupied, 2/3=allowed
 
-        ; Restore destination coordinates as return values
-        mov r1,r5
-        mov r2,r6
+        cmp r0,#2
+        movge r0,#1
+        movlt r0,#0
+        b @@end
 
+    @@invalid:
+        mov r0,#0
+        mov r5,#0
+        mov r6,#0
+
+    @@end:
+        mov r1,r5                  ; Front tile X
+        mov r2,r6                  ; Front tile Y
+        add sp,sp,#8
         pop {r4-r6,pc}
+
+.pool

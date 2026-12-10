@@ -1,254 +1,152 @@
-; Native dependencies
-.ifndef GetTileSafe
-    .definelabel GetTileSafe, 0x2336D34
-.endif
+;-----------------------------------------------------------------
+; NATIVE DEPENDENCIES (EU)
+;-----------------------------------------------------------------
 
-.ifndef TrySwitchPlace
-    .definelabel TrySwitchPlace, 0x22EBB28
-.endif
+    .ifndef MoveMonsterToPos
+        .definelabel MoveMonsterToPos, 0x22F8FFC
+    .endif
+    .ifndef UpdateEntityPixelPos
+        .definelabel UpdateEntityPixelPos, 0x22E2380
+    .endif
 
-.ifndef DIRECTIONS_XY
-    .definelabel DIRECTIONS_XY, 0x2352328
-.endif
+;-----------------------------------------------------------------
+; CUSTOM DEPENDENCIES
+;-----------------------------------------------------------------
 
-.ifndef UpdateEntityPixelPos
-    .definelabel UpdateEntityPixelPos, 0x22E2380
-.endif
-
-.ifndef IncrementEntityPixelPosXY
-    .definelabel IncrementEntityPixelPosXY, 0x22E23D0
-.endif
-
-.ifndef ChangeMonsterAnimation
-    .definelabel ChangeMonsterAnimation, 0x23053D4
-.endif
-
-.ifndef AdvanceFrame
-    .definelabel AdvanceFrame, 0x22EA990
-.endif
-
-.ifndef CannotStandOnTileNoMonsterCheck
-    .definelabel CannotStandOnTileNoMonsterCheck, 0x2300384
-.endif
-
+    ;.include "lib/SendMessageCustom.asm"
+    ;.include "lib/IsEntityImmobilized.asm"
+    ;.include "lib/IsEntityAlive.asm"
+    ;.include "lib/IsEntityAirborne.asm"
+    ;.include "lib/IsEntityBurnt.asm"
+    ;.include "lib/GetFrontTile.asm"
+    ;.include "lib/GetEntityDirection.asm"
+    ;.include "lib/GetPositionAdjacentTile.asm"
+    ;.include "lib/GetTileTerrainInfo.asm"
+    ;.include "lib/GetCurrentSecondaryTerrainType.asm"
+    ;.include "lib/GetEntitySecondaryTerrainType.asm"
+    ;.include "lib/CanForceMoveToTile.asm"
+    ;.include "lib/FindNearestSafeTileDirection.asm"
+    ;.include "lib/MoveForwardOneTileAnimation.asm"
+    ;.include "lib/MoveForwardOneTile.asm"
+    ;.include "lib/TryTerrainSplash.asm"
+    ;.include "lib/DealFixedDamageWithMessage.asm"
+    ;.include "lib/DealTargetFractionHPWithMessage.asm"
+    ;.include "lib/WaterTilePenalty.asm"
+    ;.include "lib/LavaTilePenalty.asm"
+    ;.include "lib/ChasmTilePenalty.asm"
+    ;.include "lib/ApplySecondaryTerrainPenalty.asm"
+    ;.include "lib/CheckTileTriggers.asm"
+    ;.include "lib/ResolveEntityArrival.asm"
+    ;.include "lib/SwapWithEntity.asm"
 
 SwapWithEntity:
     ;-----------------------------------------------------------------
-    ; Swaps the user with the entity directly in front of it.
-    ; Both entities walk simultaneously over 12 frames.
+    ; Swaps the logical positions of two entities. 
+    ; Neither entity may be immobilized.
+    ; Both destination terrains are validated, ignoring occupancy.
+    ; Arrival effects are optional.
     ;
-    ; r0: user entity pointer
+    ; r0: User entity pointer
+    ; r1: Target entity pointer
+    ; r2: Resolve arrival effects (0 = no, nonzero = yes)
+    ; r3: Update graphical positions (0 = no, nonzero = yes)
     ;
-    ; return:
-    ; r0 = 1 if swap succeeded, 0 otherwise
+    ; return r0: 1 = swapped, 0 = invalid / immobilized / blocked
     ;-----------------------------------------------------------------
 
-        push {r4-r8,r10-r11,lr}
-        sub sp,sp,#8
+        push {r4-r7,lr}
+        sub sp,sp,#12                 ; 8 bytes positions + 4 alignment
 
-        ; Save user
-        mov r4,r0
+        mov r4,r0                     ; Initiator
+        mov r5,r1                     ; Other entity
+        mov r7,r2                     ; Resolve arrival flag
+        mov r6,r3                     ; Update graphical positions flag
 
-        ; Get front tile coordinates
-        bl GetFrontTile
-
-        ; Save destination
-        str r0,[sp]           ; Destination X
-        str r1,[sp,#4]        ; Destination Y
-
-        ; Get destination tile
-        bl GetTileSafe
-
-        cmp r0,#0
+        cmp r4,#0
         beq @@fail
-
-        ; Get entity on destination tile
-        ldr r5,[r0,#0xC]
-
         cmp r5,#0
         beq @@fail
+        cmp r4,r5
+        beq @@fail
 
-        ;---------------------------------------------------------------
-        ; CHECK TERRAIN COMPATIBILITY
-        ;---------------------------------------------------------------
+        ; Reject the swap if either entity is immobilized.
+        mov r0,r4
+        bl IsEntityImmobilized
+        cmp r0,#0
+        bne @@fail
 
-        ; Check if target can stand on user's current tile
         mov r0,r5
-        add r1,r4,#0x4
-        bl CannotStandOnTileNoMonsterCheck
-
+        bl IsEntityImmobilized
         cmp r0,#0
         bne @@fail
 
-        ; Check if user can stand on target's current tile
-        mov r0,r4
-        add r1,r5,#0x4
-        bl CannotStandOnTileNoMonsterCheck
-
-        cmp r0,#0
-        bne @@fail
-
-        ;---------------------------------------------------------------
-        ; PREPARE MOVEMENT DIRECTION
-        ;---------------------------------------------------------------
-
-        ; Get user's direction
-        ldr r0,[r4,#0xB4]
-        ldrb r8,[r0,#0x4C]
-
-        ; Get direction vector
-        ldr r0,=DIRECTIONS_XY
-        add r0,r0,r8,lsl #2
-
-        ldrsh r6,[r0]          ; X direction
-        ldrsh r7,[r0,#2]       ; Y direction
-
-        ; Convert to graphical units per frame
-        mov r6,r6,lsl #9
-        mov r7,r7,lsl #9
-
-        ;---------------------------------------------------------------
-        ; PERFORM LOGICAL SWAP
-        ;---------------------------------------------------------------
-
-        ; Attempt swap with saved ally pointer
-        mov r0,r4
-        mov r1,r5
-        bl TrySwitchPlace
-
-        ; Verify user's new X position
-        ldrh r0,[r4,#0x4]
-        ldr r1,[sp]
-        cmp r0,r1
-        bne @@fail
-
-        ; Verify user's new Y position
-        ldrh r0,[r4,#0x6]
+        ; Save positions before any movement.
+        ldr r0,[r4,#4]
+        str r0,[sp]                   ; Initiator original XY
+        ldr r0,[r5,#4]
+        str r0,[sp,#4]                ; Other entity original XY
+        ldr r0,[sp]
         ldr r1,[sp,#4]
         cmp r0,r1
-        bne @@fail
+        beq @@fail                    ; Overlapping positions: no swap
 
-        ;---------------------------------------------------------------
-        ; RESTORE ORIGINAL GRAPHICAL POSITIONS
-        ;---------------------------------------------------------------
+        ; Validate both destinations, ignoring monster occupancy.
+        mov r0,r4
+        add r1,sp,#4                  ; Initiator goes to other's XY
+        mov r2,#0                     ; Ignore occupancy during swap
+        bl CanForceMoveToTile
+        cmp r0,#2                     ; 2/3 = allowed terrain
+        blt @@fail
 
-        ; Synchronize sprites to new logical positions
+        mov r0,r5
+        mov r1,sp                     ; Other goes to initiator's XY
+        mov r2,#0                     ; Ignore occupancy during swap
+        bl CanForceMoveToTile
+        cmp r0,#2                     ; 2/3 = allowed terrain
+        blt @@fail
+
+        ; Perform logical swap using original coordinates.
+        mov r0,r4
+        ldrsh r1,[sp,#4]
+        ldrsh r2,[sp,#6]
+        mov r3,#0  
+        bl MoveMonsterToPos
+        mov r0,r5
+        ldrsh r1,[sp]
+        ldrsh r2,[sp,#2]
+        mov r3,#0
+        bl MoveMonsterToPos
+
+        ; Optionally synchronize both sprites with their logical positions.
+        cmp r6,#0
+        beq @@skip_graphical_update
         mov r0,r4
         mov r1,#0
         bl UpdateEntityPixelPos
-
-        mov r0,r5
-        mov r1,#0
-        bl UpdateEntityPixelPos
-
-        ; Total displacement = 12 frames * step
-
-        ; X total
-        add r1,r6,r6,lsl #1   ; Step * 3
-        mov r1,r1,lsl #2      ; Step * 12
-
-        ; Y total
-        add r2,r7,r7,lsl #1
-        mov r2,r2,lsl #2
-
-        ; Put user's sprite back at original position
-        rsb r1,r1,#0
-        rsb r2,r2,#0
-
-        mov r0,r4
-        bl IncrementEntityPixelPosXY
-
-        ; Put ally's sprite back at original position
-        add r1,r6,r6,lsl #1
-        mov r1,r1,lsl #2
-
-        add r2,r7,r7,lsl #1
-        mov r2,r2,lsl #2
-
-        mov r0,r5
-        bl IncrementEntityPixelPosXY
-
-        ;---------------------------------------------------------------
-        ; START WALKING ANIMATIONS
-        ;---------------------------------------------------------------
-
-        ; User walks forward
-        mov r0,r4
-        mov r1,#0
-        mov r2,r8
-        bl ChangeMonsterAnimation
-
-        ; Ally walks in opposite direction
-        mov r0,r5
-        mov r1,#0
-        add r2,r8,#4
-        and r2,r2,#7
-        bl ChangeMonsterAnimation
-
-        ;---------------------------------------------------------------
-        ; ANIMATE BOTH ENTITIES
-        ;---------------------------------------------------------------
-
-        mov r10,#12
-
-    @@walk_loop:
-
-        ; Move user forward
-        mov r0,r4
-        mov r1,r6
-        mov r2,r7
-        bl IncrementEntityPixelPosXY
-
-        ; Move ally in opposite direction
-        mov r0,r5
-        rsb r1,r6,#0
-        rsb r2,r7,#0
-        bl IncrementEntityPixelPosXY
-
-        ; Advance one frame
-        mov r0,#0
-        bl AdvanceFrame
-
-        ; Next frame
-        subs r10,r10,#1
-        bne @@walk_loop
-
-        ;---------------------------------------------------------------
-        ; FINALIZE POSITIONS AND ANIMATIONS
-        ;---------------------------------------------------------------
-
-        ; Synchronize user's sprite
-        mov r0,r4
-        mov r1,#0
-        bl UpdateEntityPixelPos
-
-        ; Synchronize ally's sprite
         mov r0,r5
         mov r1,#0
         bl UpdateEntityPixelPos
 
-        ; User idle
-        mov r0,r4
-        mov r1,#7
-        mov r2,r8
-        bl ChangeMonsterAnimation
+    @@skip_graphical_update:
 
-        ; Ally idle
+        ; Log the completed swap.
+        str r5,[sp]                     ; Fifth arg: [string:1] = Target
+        mov r0,r4                       ; Message context = Initiator
+        ldr r1,=swap_table
+        mov r2,r4                       ; [string:0] = Initiator
+        mov r3,#3                       ; STRING_0 | STRING_1
+        bl SendMessageCustom
+
+        ; Optionally resolve arrival for both entities.
+        cmp r7,#0
+        beq @@swap_success
+
         mov r0,r5
-        mov r1,#7
-        add r2,r8,#4
-        and r2,r2,#7
-        bl ChangeMonsterAnimation
-
-        ; Check target's arrival tile
-        mov r0,r5
-        bl CheckTileTriggers
-
-        ; Check user's arrival tile
+        bl ResolveEntityArrival
         mov r0,r4
-        bl CheckTileTriggers
+        bl ResolveEntityArrival
 
-        ; Success
+    @@swap_success:
         mov r0,#1
         b @@end
 
@@ -256,13 +154,22 @@ SwapWithEntity:
         mov r0,#0
 
     @@end:
-        add sp,sp,#8
-        pop {r4-r8,r10-r11,pc}
+        add sp,sp,#12
+        pop {r4-r7,pc}
 
+;-----------------------------------------------------------------;
+;                            STRING                               ;
+;-----------------------------------------------------------------;
 
-    ;-----------------------------------------------------------------
-    ; CUSTOM DEPENDENCIES
-    ;-----------------------------------------------------------------
+.align 4
+swap_table:
+    .word swap_en       ; Index 0 = English
+    .word swap_fr       ; Index 1 = French
 
-;.include "lib/GetFrontTile.asm"
-;.include "lib/CheckTileTriggers.asm"
+    swap_en:
+        .asciiz "[string:0] swaps places with [string:1]!"
+
+    swap_fr:
+        .asciiz "[string:0] change de place avec [string:1]!"
+
+.align 4

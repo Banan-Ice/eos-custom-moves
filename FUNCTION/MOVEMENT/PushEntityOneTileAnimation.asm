@@ -10,24 +10,18 @@
 .ifndef AdvanceFrame
     .definelabel AdvanceFrame, 0x22EA990
 .endif
-.ifndef MoveMonsterToPos
-    .definelabel MoveMonsterToPos, 0x22F8FFC
-.endif
-.ifndef UpdateEntityPixelPos
-    .definelabel UpdateEntityPixelPos, 0x22E2380
-.endif
 .ifndef DIRECTIONS_XY
     .definelabel DIRECTIONS_XY, 0x2352328
 .endif
 
-AnimatePushOneTile:
+PushEntityOneTileAnimation:
     ;-----------------------------------------------------------------
-    ; Pushes one monster by exactly one tile (6-frame hurt animation)
-    ; Caller MUST validate destination.
+    ; Animates a monster being pushed one tile over configurable frames.
     ; The target faces opposite the direction of movement.
     ;
     ; r0: Target entity pointer
     ; r1: Push direction (0..7)
+    ; r2: Duration in frames (3, 6, 12, 24; otherwise defaults to 6)
     ;
     ; return: none
     ;-----------------------------------------------------------------
@@ -37,28 +31,40 @@ AnimatePushOneTile:
         mov r4,r0                  ; Target
         and r5,r1,#7               ; Push direction
 
-        ; Read signed direction vector in graphical units (1024 / frame)
+        ; Select duration and power-of-two graphical step.
+        ; 6144 units/tile: 3*2048 = 6*1024 = 12*512 = 24*256.
+        mov r8,#6                   ; Default duration
+        mov r3,#10                  ; Default step
+        cmp r2,#3
+        moveq r8,#3
+        moveq r3,#11                ; 2048 / frame
+        cmp r2,#12
+        moveq r8,#12
+        moveq r3,#9                 ; 512 / frame
+        cmp r2,#24
+        moveq r8,#24
+        moveq r3,#8                 ; 256 / frame
+
+        ; Read signed direction vector and scale to selected step
         ldr r0,=DIRECTIONS_XY
         add r0,r0,r5,lsl #2
         ldrsh r6,[r0]
         ldrsh r7,[r0,#2]
-        mov r6,r6,lsl #10       ; Direction X * 1024 units/frame
-        mov r7,r7,lsl #10       ; Direction Y * 1024 units/frame
+        mov r6,r6,lsl r3            ; Graphical X increment / frame
+        mov r7,r7,lsl r3            ; Graphical Y increment / frame
 
         ; Target faces opposite the push direction while moving backwards
-        add r8,r5,#4
-        and r8,r8,#7
-
         mov r0,r4
-        mov r1,r8
+        add r1,r5,#4
+        and r1,r1,#7
         bl MakeMonsterIdleInDirection
 
         mov r0,r4
-        mov r1,#6                  ; Hurt animation
-        mov r2,r8
+        mov r1,#6                   ; Hurt animation ID
+        add r2,r5,#4
+        and r2,r2,#7
         bl ChangeMonsterAnimation
 
-        mov r8,#6
     @@walk_loop:
         mov r0,r4
         mov r1,r6
@@ -71,7 +77,7 @@ AnimatePushOneTile:
         subs r8,r8,#1
         bne @@walk_loop
 
-        ; Commit logical movement AFTER the 6 graphical frames
+        ; Commit logical movement AFTER the selected graphical frames
         ldr r0,=DIRECTIONS_XY
         add r0,r0,r5,lsl #2
         ldrsh r6,[r0]
@@ -94,3 +100,5 @@ AnimatePushOneTile:
         bl MakeMonsterIdleInDirection
 
         pop {r4-r8,pc}
+
+.pool

@@ -5,23 +5,20 @@
     .ifndef PlayEffectAnimationEntityStandard
         .definelabel PlayEffectAnimationEntityStandard, 0x22E4C98
     .endif
-    .ifndef SetMessageLogGroupStartFlag
+        .ifndef SetMessageLogGroupStartFlag
         .definelabel SetMessageLogGroupStartFlag, 0x234BC24
-    .endif
-
-    .ifndef DAMAGE_SOURCE_KNOCKED_FLYING
-        .definelabel DAMAGE_SOURCE_KNOCKED_FLYING, 600
     .endif
 
 ;-----------------------------------------------------------------
 ; CUSTOM DEPENDENCIES
 ;-----------------------------------------------------------------
 
+    ; .include "lib/SendMessageCustom.asm"
     ; .include "lib/DealFixedDamageWithMessage.asm"
     ; .include "lib/DealCollisionDamage.asm"
 
 ;-----------------------------------------------------------------
-; COLLISION TYPES
+; LOCAL VARIABLES
 ;-----------------------------------------------------------------
 
     .ifndef COLLISION_WALL
@@ -32,6 +29,9 @@
     .endif
     .ifndef COLLISION_BLOCKER
         .definelabel COLLISION_BLOCKER, 2
+    .endif
+    .ifndef DAMAGE_SOURCE_KNOCKED_FLYING
+        .definelabel DAMAGE_SOURCE_KNOCKED_FLYING, 600
     .endif
 
 DealCollisionDamage:
@@ -83,34 +83,30 @@ DealCollisionDamage:
 
         ; Choose collision message
         cmp r6,#COLLISION_WALL
-        ldreq r3,=collision_message_wall
+        ldreq r3,=collision_message_wall_table
         beq @@deal_damage
 
         cmp r6,#COLLISION_MONSTER
-        ldreq r3,=collision_message_monster
-        ldrne r3,=collision_message_blocker
+        ldreq r3,=collision_message_monster_table
+        ldrne r3,=collision_message_blocker_table
 
     @@deal_damage:
     
         ; Preserve damage and message across the animation call.
         mov r7,r1                  ; Fixed collision damage
-        mov r8,r3                  ; Custom message
+        mov r8,r3                  ; Bilingual message table
 
-        ; Wall: animation 54; monster/blocker: animation 131.
+        ; Wall: animation 54; monster/blocker: animation 306.
         mov r0,r4                  ; Target
         ldr r1,=306
         cmp r6,#COLLISION_WALL
         moveq r1,#54
         bl PlayEffectAnimationEntityStandard
 
-        ; Start a new message group
-        mov r0,#1
-        bl SetMessageLogGroupStartFlag
-
         mov r0,r4                  ; Target
         mov r1,r7                  ; Fixed collision damage
         ldr r2,=DAMAGE_SOURCE_KNOCKED_FLYING
-        mov r3,r8                  ; Custom message
+        mov r3,r8                  ; Bilingual message table
         bl DealFixedDamageWithMessage
 
         ; r0 already contains the net HP lost.
@@ -128,13 +124,37 @@ DealCollisionDamage:
 ; STRINGS
 ;-----------------------------------------------------------------
 
-collision_message_wall:
-    .asciiz "[string:0] crashed into a wall!"
+.align 4
+collision_message_wall_table:
+    .word collision_message_wall_en
+    .word collision_message_wall_fr
 
-collision_message_monster:
-    .asciiz "[string:0] crashed into another Pokemon!"
+    collision_message_wall_en:
+        .asciiz "[string:0] crashed into a wall!"
 
-collision_message_blocker:
-    .asciiz "[string:0] was struck by another Pokemon!"
+    collision_message_wall_fr:
+        .asciiz "[string:0] s'est écrasé contre un mur !"
+
+.align 4
+collision_message_monster_table:
+    .word collision_message_monster_en
+    .word collision_message_monster_fr
+
+    collision_message_monster_en:
+        .asciiz "[string:0] crashed into another Pokemon!"
+
+    collision_message_monster_fr:
+        .asciiz "[string:0] a percuté un autre Pokémon !"
+
+.align 4
+collision_message_blocker_table:
+    .word collision_message_blocker_en
+    .word collision_message_blocker_fr
+
+    collision_message_blocker_en:
+        .asciiz "[string:0] was struck by another Pokemon!"
+
+    collision_message_blocker_fr:
+        .asciiz "[string:0] a été percuté par un autre Pokémon !"
 
 .align 4

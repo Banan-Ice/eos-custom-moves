@@ -11,28 +11,30 @@
     .ifndef GetDirectionTowardsPosition
         .definelabel GetDirectionTowardsPosition, 0x22E99D0
     .endif
-    .ifndef AdvanceFrame
-        .definelabel AdvanceFrame, 0x22EA990
-    .endif
 
 ;-----------------------------------------------------------------
 ; CUSTOM DEPENDENCIES
 ;-----------------------------------------------------------------
 
-    ;.include "lib/GetPositionAdjacentTile.asm"
-    ;.include "lib/GetEntityAdjacentTile.asm"
-    ;.include "lib/IsNormalTile.asm"
-    ;.include "lib/IsSecondaryTile.asm"
-    ;.include "lib/GetCurrentSecondaryTerrainType.asm"
-    ;.include "lib/GetEntitySecondaryTerrainType.asm"
+    ;.include "lib/SendMessageCustom.asm"
     ;.include "lib/IsEntityAlive.asm"
     ;.include "lib/IsEntityAirborne.asm"
     ;.include "lib/IsEntityBurnt.asm"
+    ;.include "lib/IsEntityImmobilized.asm"
+    ;.include "lib/GetFrontTile.asm"
+    ;.include "lib/GetPositionAdjacentTile.asm"
+    ;.include "lib/GetEntityAtPosition.asm"
+    ;.include "lib/GetEntityDirection.asm"
+    ;.include "lib/GetTileTerrainInfo.asm"
+    ;.include "lib/GetCurrentSecondaryTerrainType.asm"
+    ;.include "lib/GetEntitySecondaryTerrainType.asm"
     ;.include "lib/CanForceMoveToTile.asm"
     ;.include "lib/FindNearestSafeTileDirection.asm"
-    ;.include "lib/AnimateWalkOneTile.asm"
+    ;.include "lib/MoveForwardOneTileAnimation.asm"
     ;.include "lib/MoveForwardOneTile.asm"
-    ;.include "lib/CheckTileTriggers.asm"
+    ;.include "lib/PushEntityOneTileAnimation.asm"
+    ;.include "lib/AnimatePushCollision.asm"
+    ;.include "lib/WaitFrame.asm"
     ;.include "lib/TryTerrainSplash.asm"
     ;.include "lib/DealFixedDamageWithMessage.asm"
     ;.include "lib/DealTargetFractionHPWithMessage.asm"
@@ -41,12 +43,11 @@
     ;.include "lib/LavaTilePenalty.asm"
     ;.include "lib/ChasmTilePenalty.asm"
     ;.include "lib/ApplySecondaryTerrainPenalty.asm"
-    ;.include "lib/AnimatePushCollision.asm"
-    ;.include "lib/AnimatePushOneTile.asm"
-    ;.include "lib/WaitFrame.asm"
-    ;.include "lib/TryPushEntity.asm"
+    ;.include "lib/CheckTileTriggers.asm"
+    ;.include "lib/ResolveEntityArrival.asm"
+    ;.include "lib/PushEntity.asm"
 
-TryPushEntity:
+PushEntity:
     ;-----------------------------------------------------------------
     ; Pushes a target up to N tiles away from the pusher.
     ; Native tile triggers run on normal terrain only.
@@ -55,9 +56,9 @@ TryPushEntity:
     ; r0: Pusher entity pointer
     ; r1: Target entity pointer
     ; r2: Number of tiles to push (> 0)
+    ; r3: Animation duration per tile (3, 6, 12, 24 frames; otherwise 6)
     ;
-    ; return r0:
-    ;   Number of tiles actually pushed (0 if none / invalid)
+    ; return r0: Number of tiles actually pushed (0 if none / invalid)
     ;-----------------------------------------------------------------
 
         push {r4-r6,r8,r10-r11,lr}     ; 28 bytes
@@ -66,6 +67,7 @@ TryPushEntity:
         mov r4,r0                     ; Pusher
         mov r5,r1                     ; Target
         mov r6,r2                     ; Remaining tiles
+        str r3,[sp,#4]                ; Animation duration
         mov r11,#0                    ; Successfully pushed tiles
 
         cmp r4,#0
@@ -92,9 +94,11 @@ TryPushEntity:
 
     @@use_facing:
 
-        ldr r0,[r4,#0xB4]
-        ldrb r8,[r0,#0x4C]
-        and r8,r8,#7
+        mov r0,r4
+        bl GetEntityDirection
+        cmp r0,#0
+        blt @@end_no_camera
+        mov r8,r0                   ; Pusher's direction
 
     @@start_push:
 
@@ -106,27 +110,45 @@ TryPushEntity:
     @@push_loop:
 
         ; [sp] = next target position in the push direction.
-        mov r0,r5
+        add r0,r5,#4
         mov r1,r8
         mov r2,sp
-        bl GetEntityAdjacentTile
+        bl GetPositionAdjacentTile
 
         ; 0 = blocked, 1 = occupied, 2/3 = free.
         mov r0,r5
         mov r1,sp
+        mov r2,#1                  ; Check monster occupancy
         bl CanForceMoveToTile
         cmp r0,#2
         blt @@collision
 
         mov r0,r5
         mov r1,r8
-        bl AnimatePushOneTile
+        ldr r2,[sp,#4]             ; Requested animation duration
+        bl PushEntityOneTileAnimation
+
+        ; Log the push once, after the first successful tile.
+        cmp r11,#0
+        bne @@push_message_done
+
+        str r5,[sp]                    ; Fifth arg: [string:1] = Target
+        mov r0,r4                      ; Message context = Pusher
+        ldr r1,=push_message_table     ; [English, French]
+        mov r2,r4                      ; [string:0] = Pusher
+        mov r3,#3                      ; STRING_0 | STRING_1
+        bl SendMessageCustom
+
+    @@push_message_done:
 
         ; Do not trigger native warps on water/lava/chasm.
-        add r0,r5,#4                  ; Current entity position
-        bl IsNormalTile
+        add r0,r5,#4
+        bl GetTileTerrainInfo
         cmp r0,#0
         beq @@after_tile_triggers
+
+        cmp r1,#1                  ; Normal terrain
+        bne @@after_tile_triggers
 
         mov r0,r5
         bl CheckTileTriggers
@@ -143,17 +165,15 @@ TryPushEntity:
     @@collision:
 
         ; Find the blocking monster, if any.
-        ldrsh r0,[sp]
-        ldrsh r1,[sp,#2]
-        bl GetTileSafe
-        mov r10,#0
-        cmp r0,#0
-        beq @@animate_collision
-        ldr r10,[r0,#0xC]
-        cmp r10,r5
-        moveq r10,#0
-        cmp r10,r4
-        moveq r10,#0
+        mov r0,sp
+        bl GetEntityAtPosition
+
+        ; Ignore the pushed target and the pusher
+        cmp r0,r5
+        moveq r0,#0
+        cmp r0,r4
+        moveq r0,#0
+        mov r10,r0
 
     @@animate_collision:
 
@@ -211,3 +231,20 @@ TryPushEntity:
         pop {r4-r6,r8,r10-r11,pc}
 
 .pool
+
+;-----------------------------------------------------------------
+; STRINGS
+;-----------------------------------------------------------------
+
+.align 4
+push_message_table:
+    .word push_message_en
+    .word push_message_fr
+
+    push_message_en:
+        .asciiz "[string:0] pushes [string:1] away!"
+
+    push_message_fr:
+        .asciiz "[string:0] repousse [string:1] !"
+
+.align 4

@@ -11,9 +11,6 @@
 ;-----------------------------------------------------------------
 
     ;.include "lib/GetPositionAdjacentTile.asm"
-    ;.include "lib/GetEntityAdjacentTile.asm"
-    ;.include "lib/IsNormalTile.asm"
-    ;.include "lib/IsSecondaryTile.asm"
     ;.include "lib/GetCurrentSecondaryTerrainType.asm"
     ;.include "lib/GetEntitySecondaryTerrainType.asm"
     ;.include "lib/IsEntityAlive.asm"
@@ -34,7 +31,7 @@
 
 ApplySecondaryTerrainPenalty:
     ; ------------------------------------------------------------------------------
-    ; Resolves secondary terrain hazards after forced movement.
+    ; Resolves secondary terrain hazards after movement.
     ; The terrain is checked again after each rescue attempt, so the
     ; appropriate penalty is selected if the target changes terrain.
     ;

@@ -59,7 +59,7 @@ ChasmTilePenalty:
         mov r0,r4
         ldr r1,=999
         ldr r2,=DAMAGE_SOURCE_UNSEEN_FORCE
-        ldr r3,=chasm_penalty_message
+        ldr r3,=chasm_penalty_message_table
         bl DealFixedDamageWithMessage
 
         mov r0,#2
@@ -74,10 +74,18 @@ ChasmTilePenalty:
 .pool
 
 ;-----------------------------------------------------------------;
-;                            STRING                               ;
+;                            STRINGS                              ;
 ;-----------------------------------------------------------------;
 
-chasm_penalty_message:
-    .asciiz "[string:0] plummets into the abyss!"
+.align 4
+chasm_penalty_message_table:
+    .word chasm_penalty_message_en
+    .word chasm_penalty_message_fr
+
+    chasm_penalty_message_en:
+        .asciiz "[string:0] plummets into the abyss!"
+
+    chasm_penalty_message_fr:
+        .asciiz "[string:0] tombe dans l'abime !"
 
 .align 4

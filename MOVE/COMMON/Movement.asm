@@ -3,7 +3,7 @@
 ; ---
 ; [Bonus Action]
 ; Move forward one tile.
-; If it's occupied by an ally, swap places with them.
+; If occupied by an ally, choose to swap places or push them.
 ; If occupied by a foe, push them one tile.
 ; ---
 ; Target : User
@@ -61,8 +61,21 @@ Movement:
         bl IsTargetAlly
 
         cmp r0,#1
-        beq @@swap                 ; Ally
+        beq @@ally                 ; Ally: open choice menu
         b @@push                   ; Foe
+
+    @@ally:
+
+        ; Let the player choose how to interact with the adjacent ally.
+        ldr r0,=movement_question_table
+        ldr r1,=movement_menu_tables
+        mov r2,#3                  ; Question text speed (1-4)
+        bl ShowChoiceMenu
+        cmp r0,#1
+        beq @@swap                 ; Swap places
+        cmp r0,#2
+        beq @@push                 ; Push ally
+        b @@end_move               ; Cancel / invalid result
 
     @@swap:
 
@@ -76,9 +89,9 @@ Movement:
 
     @@push:
 
-        ; Push foe one tile.
+        ; Push the entity in front (ally or foe) one tile.
         mov r0,r9                  ; Pusher
-        mov r1,r4                  ; Enemy standing in front
+        mov r1,r4                  ; Entity standing in front
         mov r2,#1                  ; Push up to one tile
         mov r3,#12
         bl PushEntity
@@ -104,6 +117,41 @@ Movement:
         bl BoostSpeedIfNeeded
 
         b MoveJumpAddress
+
+        .pool
+
+	;-----------------------------------------------------------------;
+	;                            STRINGS                              ;
+	;-----------------------------------------------------------------;
+
+.align 4
+movement_question_table:
+        .word movement_question_en, movement_question_fr
+movement_menu_tables:
+        .word movement_menu_en, movement_menu_fr
+
+movement_menu_en:
+        .word movement_swap_en, 1
+        .word movement_push_en, 2
+        .word 0, 0
+movement_menu_fr:
+        .word movement_swap_fr, 1
+        .word movement_push_fr, 2
+        .word 0, 0
+
+movement_question_en:
+        .asciiz "What would you like to do?"
+movement_question_fr:
+        .asciiz "Que voulez-vous faire ?"
+movement_swap_en:
+        .asciiz "Swap"
+movement_swap_fr:
+        .asciiz "Echanger"
+movement_push_en:
+        .asciiz "Push"
+movement_push_fr:
+        .asciiz "Pousser"
+.align 4
 
 	;-----------------------------------------------------------------;
 	;                           FUNCTIONS                             ;
@@ -146,6 +194,7 @@ Movement:
 .include "lib/ResolveEntityArrival.asm"
 .include "lib/MoveForwardOneTileTogetherAnimation.asm"
 .include "lib/SwapWithAdjacentEntity.asm"
+.include "lib/ShowChoiceMenu.asm"
 .include "lib/PushEntity.asm"
 
         .pool

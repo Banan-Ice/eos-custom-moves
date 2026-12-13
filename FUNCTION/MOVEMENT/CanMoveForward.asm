@@ -2,7 +2,7 @@
 ; CUSTOM DEPENDENCIES
 ;-----------------------------------------------------------------
 
-    ; .include "lib/GetFrontTile.asm"
+    ; .include "lib/GetAlignedTileAndEntity.asm"
     ; .include "lib/CanForceMoveToTile.asm"
     ; .include "lib/CanMoveForward.asm"
 
@@ -26,8 +26,11 @@ CanMoveForward:
         cmp r4,#0
         beq @@invalid
 
-        ; Calculate forward destination.
-        bl GetFrontTile           ; r0 = X, r1 = Y, r2 = direction
+        ; Calculate the destination one tile ahead, using current facing.
+        mov r0,r4                 ; Entity pointer
+        mov r1,#1                 ; Distance: one tile forward
+        mov r2,#0                 ; Relative direction: current facing
+        bl GetAlignedTileAndEntity
         mov r5,r0                 ; Save X for return
         mov r6,r1                 ; Save Y for return
 

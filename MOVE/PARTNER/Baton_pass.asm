@@ -15,8 +15,6 @@
 .definelabel MaxSize, 0x2598
 
 ; For EU
-.include "lib/stdlib_eu.asm"
-.include "lib/dunlib_eu.asm"
 .definelabel MoveStartAddress, 0x02330B74
 .definelabel MoveJumpAddress, 0x0233310C
 
@@ -55,7 +53,7 @@ BatonPass:
 .include "lib/IsEntityAlive.asm"
 .include "lib/IsEntityAirborne.asm"
 .include "lib/IsEntityBurnt.asm"
-.include "lib/GetFrontTile.asm"
+.include "lib/GetAlignedTileAndEntity.asm"
 .include "lib/GetEntityDirection.asm"
 .include "lib/GetPositionAdjacentTile.asm"
 .include "lib/GetTileTerrainInfo.asm"
@@ -78,6 +76,6 @@ BatonPass:
 .include "lib/SwapWithEntity.asm"
 .include "lib/BoostSpeedIfNeeded.asm"
 
-		.pool
-	.endarea
+.pool
+.endarea
 .close

@@ -3,7 +3,7 @@
 ; ---
 ; [Action]
 ; Ally : Heals its status conditions and apply Safeguard.
-; Foe : deal damage. 
+; Foe  : deal damage. 
 ; ---
 ; Target : Everyone
 ; Range : 2 tiles away

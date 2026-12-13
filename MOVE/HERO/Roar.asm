@@ -53,7 +53,7 @@ Roar:
 .include "lib/IsEntityAirborne.asm"
 .include "lib/IsEntityBurnt.asm"
 .include "lib/IsEntityImmobilized.asm"
-.include "lib/GetFrontTile.asm"
+.include "lib/GetAlignedTileAndEntity.asm"
 .include "lib/GetPositionAdjacentTile.asm"
 .include "lib/GetEntityAtPosition.asm"
 .include "lib/GetEntityDirection.asm"

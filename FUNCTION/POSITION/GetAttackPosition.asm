@@ -1,12 +1,18 @@
+;-----------------------------------------------------------------
+; NATIVE DEPENDENCIES (EU)
+;-----------------------------------------------------------------
 
-.ifndef DIRECTIONS_XY
-    .definelabel DIRECTIONS_XY, 0x2352328
-.endif
+    .ifndef DIRECTIONS_XY
+        .definelabel DIRECTIONS_XY, 0x2352328
+    .endif
 
 GetAttackPosition:
     ;-----------------------------------------------------------------
     ; Determines the attacker's position relative to the target's
     ; facing direction, regardless of the attacker's orientation.
+    ;
+    ; Front and back each cover a 90-degree cone around the target facing axis.
+    ; Cone boundaries (45 degrees) are excluded and treated as sides.
     ;
     ; r0: attacker entity pointer
     ; r1: target entity pointer
@@ -45,25 +51,41 @@ GetAttackPosition:
         ldrsh r3,[r2]         ; Direction X
         ldrsh r6,[r2,#0x2]    ; Direction Y
 
-        ; Delta X * Direction X
-        mul r2,r3,r4
+        ; Absolute cross product: lateral displacement from facing axis.
+        ; abs(deltaX * dirY - deltaY * dirX)
+        mul r2,r4,r6
+        mul r12,r5,r3
+        sub r0,r2,r12
+        cmp r0,#0
+        rsblt r0,r0,#0
 
-        ; Delta Y * Direction Y
-        mul r3,r6,r5
+        ; Dot product: positive = ahead, negative = behind.
+        mul r2,r4,r3
+        mul r12,r5,r6
+        add r2,r2,r12
 
-        ; Dot product
-        add r2,r2,r3
+        ; Front: within the open 90-degree forward cone.
+        ; abs(cross) < dot
         cmp r2,#0
+        bgt @@front_check
+        beq @@side
 
-        ; Positive: attacker is in front
-        movgt r0,#0
-
-        ; Zero: attacker is on the side
-        moveq r0,#1
-
-        ; Negative: attacker is behind
+        ; Back: within the open 90-degree rear cone.
+        ; abs(cross) < -dot
+        rsb r2,r2,#0
+        cmp r0,r2
         movlt r0,#2
+        blt @@end
+        b @@side
 
+    @@front_check:
+        cmp r0,r2
+        movlt r0,#0
+        blt @@end
+        b @@side
+
+    @@side:
+        mov r0,#1
         b @@end
 
     @@same_tile:
@@ -71,3 +93,5 @@ GetAttackPosition:
 
     @@end:
         pop {r4-r6,pc}
+
+.pool

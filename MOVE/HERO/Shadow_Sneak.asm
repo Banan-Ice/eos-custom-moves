@@ -3,7 +3,7 @@
 ; ---
 ; [Bonus Action]
 ; Teleports the user two tiles forward.
-; If the destination is occupied by a Pokémon, teleports behind it instead.
+; If the destination is occupied by a Pokemon, searches nearby tiles, back first.
 ; ---
 ; Target : User
 ; Range  : User
@@ -16,15 +16,9 @@
 .definelabel MaxSize, 0x2598
 
 ; For EU
-.include "lib/stdlib_eu.asm"
-.include "lib/dunlib_eu.asm"
-
 .definelabel MoveStartAddress, 0x02330B74
 .definelabel MoveJumpAddress, 0x0233310C
 
-; Native dependencies
-.definelabel GetTileSafe, 0x2336D34
-.definelabel DIRECTIONS_XY, 0x2352328
 .definelabel CannotStandOnTileNoMonsterCheck, 0x2300384
 .definelabel MoveMonsterToPos, 0x22F8FFC
 .definelabel UpdateEntityPixelPos, 0x22E2380
@@ -41,181 +35,101 @@
 
 ShadowSneak:
 
-        push {r4-r8,lr}
-        sub sp,sp,#8
+        push {r4,lr}
+        sub sp,sp,#8    
 
-        ; Teleport type
-        mov r4,#0
+        mov r4,#0                   ; Collision tiles: 0=full teleport, 1=fallback, 2=no teleport
 
-    @@get_destination_2_tiles:
+        ; Find the tile two steps ahead of the user.
+        mov r0,r9                   ; Origin: user
+        mov r1,#2                   ; Distance: two tiles
+        mov r2,#0                   ; Relative direction: current facing
+        bl GetAlignedTileAndEntity  ; r0=X, r1=Y, r2=tile*, r3=monster*
 
-        ; Get first tile in front of user
-        mov r0,r9
-        bl GetFrontTile
+        cmp r2,#0                   ; Invalid second tile (wall / out of bounds)
+        beq @@fallback_one_tile     ; Try the closer tile first
 
-        ; Save first tile coordinates for fallback
-        strh r0,[sp,#4]       ; First tile X
-        strh r1,[sp,#6]       ; First tile Y
+        strh r0,[sp]                ; Candidate X
+        strh r1,[sp,#2]             ; Candidate Y
 
-        ; Get user's direction vector
-        ldr r3,=DIRECTIONS_XY
-        add r3,r3,r2,lsl #2
-
-        ldrsh r4,[r3]         ; Direction X
-        ldrsh r5,[r3,#2]      ; Direction Y
-
-        ; Calculate second tile coordinates
-        add r0,r0,r4
-        add r1,r1,r5
-
-        ; Save destination coordinates
-        strh r0,[sp]
-        strh r1,[sp,#2]
-
-    @@check_initial_destination:
-
-        ; Get destination tile
-        bl GetTileSafe
-
-        cmp r0,#0
-        beq @@end_move
-
-        ; Get monster occupying the destination
-        ldr r5,[r0,#0xC]
-
-        ; If empty, check the original destination
-        cmp r5,#0
+        cmp r3,#0
         beq @@check_direct_destination
 
-    @@start_search:
-
-        ; Get target's facing direction
-        ldr r0,[r5,#0xB4]
-        ldrb r8,[r0,#0x4C]
-
-        ; Initialize priority index
-        mov r7,#0
-
-    @@search_loop:
-
-        ; Get direction offset from priority table
-        ldr r3,=teleport_priority
-        ldrb r6,[r3,r7]
-
-        ; Calculate absolute direction
-        add r6,r6,r8
-        and r6,r6,#7
-
-        ; Get current direction vector
-        ldr r3,=DIRECTIONS_XY
-        add r3,r3,r6,lsl #2
-
-        ldrsh r1,[r3]           ; Direction X
-        ldrsh r2,[r3,#2]        ; Direction Y
-
-        ; Calculate candidate X
-        ldrh r0,[r5,#0x4]
-        add r0,r0,r1
-        strh r0,[sp]
-
-        ; Calculate candidate Y
-        ldrh r1,[r5,#0x6]
-        add r1,r1,r2
-        strh r1,[sp,#2]
-
-        ; Get candidate tile
-        bl GetTileSafe
-
-        ; Skip invalid tiles
+        ; Destination occupied: search the target's adjacent tiles, back first.
+        mov r0,r3                   ; Center: occupant of the two-tile destination
+        mov r1,r9                   ; Entity to teleport
+        mov r2,#4                   ; Search behind target first
+        mov r3,#0                   ; Normal terrain only
+        bl FindAvailableTileAroundEntity
         cmp r0,#0
-        beq @@next_direction
+        beq @@end_move              ; No valid adjacent tile
 
-        ; Check tile occupancy
-        ldr r1,[r0,#0xC]
-
-        ; Skip occupied tiles
-        cmp r1,#0
-        bne @@next_direction
-
-        ; Check terrain compatibility
-        mov r0,r9
-        mov r1,sp
-        bl CannotStandOnTileNoMonsterCheck
-
-        ; Skip inaccessible tiles
-        cmp r0,#0
-        bne @@next_direction
-
-        ; Valid destination found
-        b @@teleport
-
-    @@next_direction:
-
-        ; Move to next priority
-        add r7,r7,#1
-
-        ; Check up to 8 directions
-        cmp r7,#8
-        blt @@search_loop
-
-        ; No valid destination found
-        b @@end_move
+        strh r1,[sp]                ; Destination X
+        strh r2,[sp,#2]             ; Destination Y
+        b @@teleport                ; Full-distance case: collision count stays 0
 
     @@check_direct_destination:
 
-        ; Check if user can stand on destination
+        ; Empty direct destination: allow normal or secondary terrain.
         mov r0,r9
         mov r1,sp
-        bl CannotStandOnTileNoMonsterCheck
+        mov r2,#1                    ; Check monster occupancy
+        bl CanForceMoveToTile        ; 2=normal, 3=secondary/chasm
+        cmp r0,#2
+        bge @@teleport
 
-        ; If destination is valid, teleport directly
-        cmp r0,#0
-        beq @@teleport
-
-        ; Otherwise, try one tile forward
-        b @@fallback_one_tile
-
+        ; Otherwise, try the tile immediately in front of the user.
     @@fallback_one_tile:
 
-        ; Restore first tile as destination
-        ldrh r0,[sp,#4]
-        ldrh r1,[sp,#6]
+        mov r0,r9
+        mov r1,#1                   ; One tile forward
+        mov r2,#0                   ; Current facing
+        bl GetAlignedTileAndEntity
 
+        cmp r2,#0                   ; Invalid first tile (wall / out of bounds)
+        beq @@collision_two_tiles
+        cmp r3,#0                   ; Is the one-tile fallback occupied?
+        beq @@fallback_empty
+
+        ; Occupied fallback: use the same search behind this Pokemon.
+        mov r0,r3                   ; Center: fallback tile occupant
+        mov r1,r9                   ; Entity to teleport
+        mov r2,#4                   ; Search behind target first
+        mov r3,#0                   ; Normal terrain only
+        bl FindAvailableTileAroundEntity
+        cmp r0,#0
+        beq @@end_move              ; Occupied fallback, no valid nearby tile
+
+        strh r1,[sp]                ; Destination X
+        strh r2,[sp,#2]             ; Destination Y
+        b @@teleport
+
+    @@fallback_empty:
         strh r0,[sp]
         strh r1,[sp,#2]
 
-        ; Check destination tile
-        bl GetTileSafe
-
-        cmp r0,#0
-        beq @@end_move
-
-        ; Check tile occupancy
-        ldr r1,[r0,#0xC]
-        cmp r1,#0
-        bne @@end_move
-
-        ; Check terrain compatibility
+        ; Fallback: permit secondary terrain, reject occupancy/walls.
         mov r0,r9
         mov r1,sp
-        bl CannotStandOnTileNoMonsterCheck
+        mov r2,#1                    ; Check monster occupancy
+        bl CanForceMoveToTile        ; 2=normal, 3=secondary/chasm
+        cmp r0,#1                    ; Occupied: not wall collision
+        beq @@end_move
+        cmp r0,#2                    ; 0: blocked by terrain
+        blt @@collision_two_tiles
 
-        cmp r0,#0
-        bne @@end_move
-
-        ; Teleport one tile forward
-        b @@teleport
+        mov r4,#1                    ; One-tile fallback succeeded
 
     @@teleport:
 
-        ; Update logical position
+        ; Update logical position.
         mov r0,r9
         ldrh r1,[sp]
         ldrh r2,[sp,#2]
         mov r3,#0
         bl MoveMonsterToPos
 
-        ; Synchronize graphical position instantly
+        ; Synchronize graphical position instantly.
         mov r0,r9
         mov r1,#0
         bl UpdateEntityPixelPos
@@ -224,26 +138,42 @@ ShadowSneak:
         ldr r1,=479
         bl PlayEffectAnimationEntityStandard
 
-        ; Set [string:0] to user's name
-        mov r0,#0
-        mov r1,r9
-        mov r2,#0
-        bl ChangeString
+        ; Log a localized message with the user's name in [string:0].
+        mov r0,r9                       ; Message context: user
+        ldr r1,=shadow_sneak_message_table
+        mov r2,r9                       ; [string:0] = user
+        mov r3,#1                       ; MESSAGE_STRING_0
+        bl SendMessageCustom
 
-        ; Empty destination message
-        mov r0,r9
-        ldr r1,=shadow_sneak_message
-        bl SendMessageWithStringLog
+        ; Successful teleport: continue to the shared collision handler.
+        b @@apply_collision
 
-        ; Check destination tile triggers
+    @@collision_two_tiles:
+        ; Both forward tiles are blocked by terrain: no teleport occurred.
+        mov r4,#2
+
+    @@apply_collision:
+        ; Apply collision damage only when the distance was reduced.
+        cmp r4,#0
+        beq @@resolve_arrival
+
+        mov r0,r9                   ; Damage target: user
+        mov r1,r4                   ; Number of blocked tiles
+        mov r2,#0                   ; COLLISION_WALL
+        bl DealCollisionDamage
+
+        ; Two blocked tiles means no teleport: skip arrival effects.
+        cmp r4,#2
+        bge @@end_move
+
+    @@resolve_arrival:
         mov r0,r9
-        bl CheckTileTriggers
+        bl ResolveEntityArrival
 
     @@end_move:
 
-        ; Restore engine registers
         add sp,sp,#8
-        pop {r4-r8,lr}
+        pop {r4,lr}
 
         ; BONUS ACTION: +1 Speed
         mov r0,r9
@@ -252,35 +182,54 @@ ShadowSneak:
         b MoveJumpAddress
 
 ;-----------------------------------------------------------------;
-;                        PRIORITY TABLE                           ;
-;-----------------------------------------------------------------;
-
-; Relative to target's facing direction:
-; Back, rear-right, rear-left, then remaining directions.
-;
-; Example for direction 0:
-; 4 -> 3 -> 5 -> 2 -> 6 -> 1 -> 0 -> 7
-
-teleport_priority:
-    .db 4,3,5,2,6,1,0,7
-.align 4
-
-;-----------------------------------------------------------------;
 ;                           FUNCTIONS                             ;
 ;-----------------------------------------------------------------;
 
-.include "lib/GetFrontTile.asm"
+.include "lib/GetAlignedTileAndEntity.asm"
+.include "lib/FindAvailableTileAroundEntity.asm"
+.include "lib/GetPositionAdjacentTile.asm"
+.include "lib/GetTileTerrainInfo.asm"
+.include "lib/CanForceMoveToTile.asm"
+.include "lib/IsEntityAlive.asm"
+.include "lib/IsEntityAirborne.asm"
+.include "lib/IsEntityBurnt.asm"
+.include "lib/IsEntityImmobilized.asm"
+.include "lib/GetEntityDirection.asm"
+.include "lib/GetCurrentSecondaryTerrainType.asm"
+.include "lib/GetEntitySecondaryTerrainType.asm"
+.include "lib/MoveForwardOneTileAnimation.asm"
+.include "lib/MoveForwardOneTile.asm"
+.include "lib/FindNearestSafeTileDirection.asm"
+.include "lib/TryTerrainSplash.asm"
+.include "lib/DealFixedDamageWithMessage.asm"
+.include "lib/DealTargetFractionHPWithMessage.asm"
+.include "lib/WaterTilePenalty.asm"
+.include "lib/LavaTilePenalty.asm"
+.include "lib/ChasmTilePenalty.asm"
+.include "lib/ApplySecondaryTerrainPenalty.asm"
 .include "lib/CheckTileTriggers.asm"
+.include "lib/ResolveEntityArrival.asm"
+.include "lib/DealCollisionDamage.asm"
 .include "lib/BoostSpeedIfNeeded.asm"
-
-        .pool
+.include "lib/SendMessageCustom.asm"
+.pool
 
 ;-----------------------------------------------------------------;
 ;                            STRINGS                              ;
 ;-----------------------------------------------------------------;
 
-shadow_sneak_message:
+.align 4
+shadow_sneak_message_table:
+    .word shadow_sneak_message_en
+    .word shadow_sneak_message_fr
+
+shadow_sneak_message_en:
     .asciiz "[string:0] slips into the shadows!"
 
-    .endarea
+shadow_sneak_message_fr:
+    .asciiz "[string:0] se glisse dans les ombres !"
+
+.align 4
+
+.endarea
 .close

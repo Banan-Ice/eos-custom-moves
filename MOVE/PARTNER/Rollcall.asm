@@ -15,17 +15,16 @@
 .definelabel MaxSize, 0x2598
 
 ; For EU
-.include "lib/stdlib_eu.asm"
-.include "lib/dunlib_eu.asm"
 .definelabel MoveStartAddress, 0x02330B74
 .definelabel MoveJumpAddress, 0x0233310C
+
 .definelabel DoMoveWildCall, 0x232D734
 
 
 ; File creation
 .create "./code_out.bin", 0x02330B74
 	.org MoveStartAddress
-	.area MaxSize ; Define the size of the area
+	.area MaxSize
 
 	;-----------------------------------------------------------------;
 	;                          MOVE EFFECT                            ;
@@ -54,6 +53,6 @@ RollCall:
 
 .include "lib/BoostSpeedIfNeeded.asm"
 
-		.pool
-	.endarea
+.pool
+.endarea
 .close

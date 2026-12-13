@@ -49,12 +49,14 @@ Movement:
 
     @@check_entity:
     
-        ; Retrieve the entity standing in front of the user.
-        mov r0,r9
-        bl GetFrontEntity
-        cmp r0,#0
+        ; Retrieve the entity standing one tile ahead of the user.
+        mov r0,r9                  ; Origin entity
+        mov r1,#1                  ; One tile forward
+        mov r2,#0                  ; Use current facing direction
+        bl GetAlignedTileAndEntity
+        cmp r3,#0                  ; Entity pointer (0 if none)
         beq @@wall_collision
-        mov r4,r0                  ; Save target pointer
+        mov r4,r3                  ; Save target pointer
 
         mov r0,r9                  ; User
         mov r1,r4                  ; Target
@@ -157,8 +159,7 @@ movement_push_fr:
 	;                           FUNCTIONS                             ;
 	;-----------------------------------------------------------------;
 
-.include "lib/GetFrontTile.asm"
-.include "lib/GetFrontEntity.asm"
+.include "lib/GetAlignedTileAndEntity.asm"
 .include "lib/GetPositionAdjacentTile.asm"
 .include "lib/GetEntityAtPosition.asm"
 .include "lib/GetTileTerrainInfo.asm"

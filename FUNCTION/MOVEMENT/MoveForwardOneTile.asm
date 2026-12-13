@@ -15,7 +15,7 @@
 ;-----------------------------------------------------------------
 
     ; .include "lib/IsEntityImmobilized.asm"
-    ; .include "lib/GetFrontTile.asm"
+    ; .include "lib/GetAlignedTileAndEntity.asm"
     ; .include "lib/MoveForwardOneTileAnimation.asm"
     ; .include "lib/ResolveEntityArrival.asm"
     ; .include "lib/MoveForwardOneTile.asm"
@@ -52,9 +52,11 @@ MoveForwardOneTile:
         cmp r0,#0
         bne @@fail
 
-        ; Calculate the destination in the facing direction.
-        mov r0,r4
-        bl GetFrontTile
+        ; Calculate the destination one tile ahead.
+        mov r0,r4                  ; Entity pointer
+        mov r1,#1                  ; Distance: one tile forward
+        mov r2,#0                  ; Relative direction: current facing
+        bl GetAlignedTileAndEntity
         mov r5,r0                  ; Front tile X
         mov r6,r1                  ; Front tile Y
 

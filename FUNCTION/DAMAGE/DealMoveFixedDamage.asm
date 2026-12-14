@@ -93,7 +93,7 @@ DealMoveFixedDamage:
         mov r0,r4                     ; Attacker
         mov r1,r5                     ; Defender
         mov r2,r7                     ; Fixed damage
-        mov r3,#1                     ; Experience flag
+        mov r3,#0                     ; Experience flag
         bl CalcDamageFixedWrapper
 
         ; Return net HP loss.

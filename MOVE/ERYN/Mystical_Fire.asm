@@ -16,11 +16,8 @@
 .definelabel MaxSize, 0x2598
 
 ; For EU
-.include "lib/stdlib_eu.asm"
-.include "lib/dunlib_eu.asm"
 .definelabel MoveStartAddress, 0x02330B74
 .definelabel MoveJumpAddress, 0x0233310C
-.definelabel TryThawTarget, 0x023086A4
 
 ; File creation
 .create "./code_out.bin", 0x02330B74
@@ -32,11 +29,6 @@
 	;-----------------------------------------------------------------;
 
 MysticalFire:
-
-		;Thaw target
-		mov r0,r9
-		mov r1,r4
-		bl TryThawTarget
 
 		; Check if target is ally or foe
 		mov r0, r9
@@ -56,12 +48,13 @@ MysticalFire:
 		b @@end_move
 		
 	@@ally_target:
-		; Restore 50% max hp
-		mov r0,r9
-		mov r1,r4
-		mov r2,#1
-		bl HealTargetFractionMaxHP
-		mov r10,r0
+		; Heal the target using the special damage formula.
+		mov r0,r9                  ; User
+		mov r1,r4                  ; Target
+		mov r2,r8                  ; Move
+		mov r3,#0x100              ; Healing multiplier
+		bl HealMoveDamage
+		mov r10,r0                 ; Healing success flag
 				
 	@@end_move:
 		; ACTION: Restore PP
@@ -74,11 +67,18 @@ MysticalFire:
 	;                           FUNCTIONS                             ;
 	;-----------------------------------------------------------------;
 
+.include "lib/GetAttackPosition.asm"
+.include "lib/SendMessageCustom.asm"
+.include "lib/IsEntityAlive.asm"
+.include "lib/TryThawFireMove.asm"
+.include "lib/HandleAttackPosition.asm"
 .include "lib/DealMoveDamage.asm"
 .include "lib/RestoreAllPPIfNeeded.asm"
 .include "lib/IsTargetAlly.asm"
 .include "lib/HealTargetFractionMaxHP.asm"
+.include "lib/CalculateMoveHealing.asm"
+.include "lib/HealMoveDamage.asm"
 
-		.pool
-	.endarea
+.pool
+.endarea
 .close

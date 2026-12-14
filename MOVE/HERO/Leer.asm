@@ -59,7 +59,7 @@ Leer:
         bl GetAttackPosition
 
         cmp r0,#2
-        beq @@back_attack
+        bge @@back_attack 
 
         cmp r0,#0
         beq @@front_attack

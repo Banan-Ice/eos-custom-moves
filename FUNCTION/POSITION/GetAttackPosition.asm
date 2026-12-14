@@ -18,13 +18,21 @@ GetAttackPosition:
     ; r1: target entity pointer
     ;
     ; return:
-    ; r0 = 0 : Front
-    ; r0 = 1 : Side
-    ; r0 = 2 : Back
-    ; r0 = 3 : Same tile (undefined position)
+    ; r0 = -1 : Same tile (undefined position)
+    ; r0 =  0 : Front
+    ; r0 =  1 : Side
+    ; r0 =  2 : Back
+    ; r0 =  3 : Invisible attacker (overrides position)
     ;-----------------------------------------------------------------
 
         push {r4-r6,lr}
+
+        ; Invisible attacker always has priority over geometric position.
+        ldr r2,[r0,#0xB4]        ; Attacker monster struct
+        ldrb r2,[r2,#0xEF]       ; statuses.invisible
+        cmp r2,#1                ; STATUS_INVISIBLE_INVISIBLE
+        moveq r0,#3
+        beq @@end
 
         ; Calculate delta X (attacker X - target X)
         ldrh r2,[r0,#0x4]
@@ -89,7 +97,7 @@ GetAttackPosition:
         b @@end
 
     @@same_tile:
-        mov r0,#3
+        mvn r0,#0                ; -1 (undefined position)
 
     @@end:
         pop {r4-r6,pc}

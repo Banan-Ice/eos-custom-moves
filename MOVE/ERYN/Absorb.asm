@@ -20,13 +20,12 @@
 .definelabel MaxSize, 0x2598
 
 ; For EU
-.include "lib/stdlib_eu.asm"
-.include "lib/dunlib_eu.asm"
 .definelabel MoveStartAddress, 0x02330B74
 .definelabel MoveJumpAddress, 0x0233310C
 
 .definelabel TryInflictHealBlockStatus, 0x02319008
 .definelabel PlayEffectAnimationEntityStandard, 0x22E4C98
+.definelabel TryIncreaseHp, 0x2315D44
 
 ; File creation
 .create "./code_out.bin", 0x02330B74
@@ -60,25 +59,21 @@ Absorb:
 		ble @@end_move
 
 		sub sp,sp,#8
+		str r1,[sp,#4]              ; Preserve KO flag across TryIncreaseHp
 
 		; Heal user for half the damage dealt
-		mov r2,r0,lsr #1
-		mov r0,r9
-		mov r1,r9
+		mov r2,r0,lsr #1		; Heal 50% of damage dealt
+		mov r0,r9				; User
+		mov r1,r9				; Target
 		mov r3,#1
-        str r3,[sp]
-		mov r3,#0
-		bl RaiseHP
+        str r3,[sp]				; Failure message flag
+		mov r3,#0				; No max HP increase
+		bl TryIncreaseHp
 
-		; Check if user and target are still alive
-		mov r0,r9
-		mov r1,r4
-		mov r2,#100
-		bl RandomChanceUT
-
-		; No faint detected
+		; Check if this attack KO'd the target.
+		ldr r0,[sp,#4]              ; KO flag (1=KO, 0=survived)
 		cmp r0,#0
-		bne @@foe_cleanup
+		beq @@foe_cleanup
 
 		; Create Reviver Seed in the bag and seal Absorb on success.
 		bl Animation_CreateReviverSeed_SealMove
@@ -107,13 +102,13 @@ Absorb:
         ble @@ally_cleanup
 
         ; Heal user by half the actual HP loss.
-        mov r2,r0,lsr #1
-        mov r0,r9
-        mov r1,r9
-        mov r3,#1
-        str r3,[sp]                 ; Fail message flag
-        mov r3,#0                   ; Max HP raise
-        bl RaiseHP
+		mov r2,r0,lsr #1		; Heal 50% of damage dealt
+		mov r0,r9				; User
+		mov r1,r9				; Target
+		mov r3,#1
+        str r3,[sp]				; Failure message flag
+		mov r3,#0				; No max HP increase
+		bl TryIncreaseHp
 
         ; Inflict Heal Block on the ally.
         mov r0,r9
@@ -139,15 +134,11 @@ Absorb:
         b @@end_move
 
 @@foe_cleanup:
-
 		add sp,sp,#8
-
 		b @@end_move
 	
 @@ally_cleanup:
-
         add sp,sp,#8
-
 		b @@end_move
 
 @@end_move:
@@ -183,6 +174,7 @@ Animation_CreateReviverSeed_SealMove:
 
 		mov r0,r8                  ; Move pointer
 		mov r1,r9                  ; Message context
+		mov r2,#1                  ; Seal move
 		bl SealUniqueAction
 
 	@@end:
@@ -192,6 +184,8 @@ Animation_CreateReviverSeed_SealMove:
 .include "lib/SendMessageCustom.asm"
 .include "lib/RestoreAllPPIfNeeded.asm"
 .include "lib/IsTargetAlly.asm"
+.include "lib/GetAttackPosition.asm"
+.include "lib/IsEntityAlive.asm"
 .include "lib/DealMoveDamage.asm"
 .include "lib/DealMoveFixedDamage.asm"
 .include "lib/SealUniqueAction.asm"
@@ -201,6 +195,7 @@ Animation_CreateReviverSeed_SealMove:
 	;                            STRING                               ;
 	;-----------------------------------------------------------------;
 
+.align 4
 one_hp_table:
     .word one_hp_msg_en
     .word one_hp_msg_fr

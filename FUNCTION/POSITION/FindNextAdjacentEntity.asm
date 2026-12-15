@@ -1,92 +1,70 @@
-.ifndef GetTileSafe
-    .definelabel GetTileSafe, 0x2336D34
-.endif
-
-.ifndef DIRECTIONS_XY
-    .definelabel DIRECTIONS_XY, 0x2352328
-.endif
-
+;-----------------------------------------------------------------
+; CUSTOM DEPENDENCIES
+;-----------------------------------------------------------------
+; .include "lib/GetAlignedTileAndEntity.asm"
 
 FindNextAdjacentEntity:
     ;-----------------------------------------------------------------
-    ; Finds the first adjacent monster, searching clockwise
-    ; starting from the center entity's facing direction.
+    ; Finds the first adjacent monster, searching from the center
+    ; entity's facing direction, either clockwise or counterclockwise.
+    ; Skips all entities in a NULL-terminated array of 32-bit pointers.
     ;
     ; r0: Center entity pointer
-    ; r1: First excluded entity pointer (or 0)
-    ; r2: Second excluded entity pointer (or 0)
+    ; r1: Pointer to NULL-terminated exclusion array (.word), or 0
+    ; r2: Search direction (0 = clockwise, 1 = counterclockwise)
     ;
-    ; return:
-    ; r0 = Adjacent entity pointer, or 0 if none
+    ; return r0: First non-excluded adjacent entity pointer, or 0
     ;-----------------------------------------------------------------
 
-        push {r4-r8,lr}
+        push {r4-r8,lr} 
 
-        ; Save parameters
-        mov r4,r0                 ; Center entity
-        mov r5,r1                 ; First exclusion
-        mov r6,r2                 ; Second exclusion
+        mov r4,r0                   ; Center entity
+        mov r5,r1                   ; NULL-terminated exclusion array
+        mov r7,r2                   ; Search direction selector
+        mov r6,#0                   ; Relative direction index (0..7)
 
-        ; Get center entity's facing direction
-        ldr r0,[r4,#0xB4]
-        ldrb r7,[r0,#0x4C]
-
-        ; Number of directions to check
-        mov r8,#8
+        cmp r4,#0
+        beq @@not_found
 
     @@check_direction:
+        ; Get the adjacent occupant in the selected order.
+        mov r0,r4
+        mov r1,#1                   ; One tile away
+        cmp r7,#1
+        moveq r2,r6                 ; Counterclockwise
+        rsbne r2,r6,#0              ; Clockwise/default
+        bl GetAlignedTileAndEntity  ; r3 = occupant pointer, or 0
 
-        ; Get direction vector
-        ldr r0,=DIRECTIONS_XY
-        add r0,r0,r7,lsl #2
-
-        ldrsh r1,[r0]             ; X offset
-        ldrsh r2,[r0,#2]          ; Y offset
-
-        ; Calculate adjacent coordinates
-        ldrh r0,[r4,#0x4]
-        add r0,r0,r1
-
-        ldrh r1,[r4,#0x6]
-        add r1,r1,r2
-
-        ; Get adjacent tile
-        bl GetTileSafe
-
-        ; Check tile pointer
-        cmp r0,#0
+        mov r8,r3                   ; Candidate entity pointer
+        cmp r8,#0
         beq @@next_direction
 
-        ; Get monster on tile
-        ldr r0,[r0,#0xC]
+        ; No list supplied: candidate is valid.
+        cmp r5,#0
+        beq @@found
 
-        ; Skip empty tiles
-        cmp r0,#0
-        beq @@next_direction
+        mov r2,r5
+    @@check_exclusion:
+        ldr r1,[r2],#4              ; Read one pointer, advance 4 bytes
+        cmp r1,#0                   ; NULL terminator -> not excluded
+        beq @@found
+        cmp r1,r8                   ; Compare addresses, not entity data
+        beq @@next_direction        ; Excluded: try another adjacent tile
+        b @@check_exclusion
 
-        ; Skip first excluded entity
-        cmp r0,r5
-        beq @@next_direction
-
-        ; Skip second excluded entity
-        cmp r0,r6
-        beq @@next_direction
-
-        ; Valid entity found
+    @@found:
+        mov r0,r8
         b @@end
 
     @@next_direction:
+        add r6,r6,#1
+        cmp r6,#8
+        blo @@check_direction
 
-        ; Rotate clockwise
-        sub r7,r7,#1
-        and r7,r7,#7
-
-        ; Check next direction
-        subs r8,r8,#1
-        bne @@check_direction
-
-        ; No valid entity found
+    @@not_found:
         mov r0,#0
 
     @@end:
         pop {r4-r8,pc}
+
+.pool

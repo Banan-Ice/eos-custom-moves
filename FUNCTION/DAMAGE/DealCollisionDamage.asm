@@ -5,7 +5,7 @@
     .ifndef PlayEffectAnimationEntityStandard
         .definelabel PlayEffectAnimationEntityStandard, 0x22E4C98
     .endif
-        .ifndef SetMessageLogGroupStartFlag
+    .ifndef SetMessageLogGroupStartFlag
         .definelabel SetMessageLogGroupStartFlag, 0x234BC24
     .endif
 

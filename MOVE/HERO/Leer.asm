@@ -7,7 +7,7 @@
 ; Back  : grants Focus Energy to the user.
 ; ---
 ; Target : Foe
-; Range : Front
+; Range  : Front
 ; ------------------------------------------------------------------------------
 
 .relativeinclude on
@@ -105,7 +105,7 @@ Leer:
 .include "lib/BoostSpeedIfNeeded.asm"
 .include "lib/SendMessageCustom.asm"
 
-		.pool
+.pool
 		
 	;-----------------------------------------------------------------;
 	;                            STRING                               ;

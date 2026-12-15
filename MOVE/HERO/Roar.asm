@@ -80,6 +80,6 @@ Roar:
 .include "lib/PushEntity.asm"
 .include "lib/BoostSpeedIfNeeded.asm"
 
-		.pool
-	.endarea
+.pool
+.endarea
 .close

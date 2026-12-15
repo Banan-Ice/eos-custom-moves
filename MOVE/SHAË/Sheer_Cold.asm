@@ -15,16 +15,15 @@
 .definelabel MaxSize, 0x2598
 
 ; For EU
-.include "lib/stdlib_eu.asm"
-.include "lib/dunlib_eu.asm"
 .definelabel MoveStartAddress, 0x02330B74
 .definelabel MoveJumpAddress, 0x0233310C
+
 .definelabel TryInflictFrozenStatus, 0x2313658
 
 ; File creation
 .create "./code_out.bin", 0x02330B74
 	.org MoveStartAddress
-	.area MaxSize ; Define the size of the area
+	.area MaxSize
 
 	;-----------------------------------------------------------------;
 	;                          MOVE EFFECT                            ;
@@ -38,18 +37,20 @@ SheerCold:
         mov r2, #1
         bl TryInflictFrozenStatus
 
+	@@end_move:
+
         ; BONUS ACTION: +1 Speed
         mov r0,r9
         bl BoostSpeedIfNeeded
 
 		b MoveJumpAddress
 
-	;-----------------------------------------------------------------;
-	;                           FUNCTIONS                             ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                           FUNCTIONS                             ;
+;-----------------------------------------------------------------;
 
 .include "lib/BoostSpeedIfNeeded.asm"
 
-		.pool
-	.endarea
+.pool
+.endarea
 .close

@@ -2,8 +2,8 @@
 ; MYSTICAL POWER
 ; ---
 ; [Action]
-; Ally : Heals its status conditions and apply Safeguard.
-; Foe  : deal damage. 
+; Ally : Heals status conditions and applies Safeguard.
+; Foe  : Deals damage.
 ; ---
 ; Target : Everyone
 ; Range : 2 tiles away
@@ -16,10 +16,9 @@
 .definelabel MaxSize, 0x2598
 
 ; For EU
-.include "lib/stdlib_eu.asm"
-.include "lib/dunlib_eu.asm"
 .definelabel MoveStartAddress, 0x02330B74
 .definelabel MoveJumpAddress, 0x0233310C
+
 .definelabel DoMoveHealStatus, 0x2326BF0
 .definelabel TryInflictSafeguardStatus, 0x23198D0
 
@@ -58,6 +57,7 @@ MysticalPower:
         mov r2, r8
         mov r3, #0
         bl DoMoveHealStatus
+
 		; Apply Safeguard
 		mov r0, r9
 		mov r1, r4
@@ -76,8 +76,13 @@ MysticalPower:
 
 .include "lib/RestoreAllPPIfNeeded.asm"
 .include "lib/IsTargetAlly.asm"
+.include "lib/IsEntityAlive.asm"
+.include "lib/GetAttackPosition.asm"
+.include "lib/SendMessageCustom.asm"
+.include "lib/HandleAttackPosition.asm"
+.include "lib/TryThawFireMove.asm"
 .include "lib/DealMoveDamage.asm"
 
-		.pool
-	.endarea
+.pool
+.endarea
 .close

@@ -1,6 +1,7 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
+
     .ifndef GetMoveCategory
         .definelabel GetMoveCategory, 0x2015270
     .endif
@@ -11,32 +12,29 @@
 ;-----------------------------------------------------------------
 ; CUSTOM DEPENDENCIES
 ;-----------------------------------------------------------------
+
     ; .include "lib/CalculateMoveHealing.asm"
     ; .include "lib/SendMessageCustom.asm"
-
-;-----------------------------------------------------------------
-; HealMoveDamage
-;-----------------------------------------------------------------
-; Calculates healing from the user's offense, move power, averaged
-; user/target base defense, native damage variance, and
-; critical-hit chance, and external 8.8 multiplier,
-; then applies the healing to the target.
-; Offensive category is inferred from the move ID.
-;
-; r0: User entity pointer
-; r1: Target entity pointer
-; r2: Move pointer
-; r3: Healing multiplier (8.8 fixed, 0x100 = 100%)
-;
-; return r0: TryIncreaseHp success flag (1 = success, 0 = failure)
-; return r1: Critical heal flag (1 = critical, 0 = normal)
-; return r2: Requested healing amount (not actual HP gained)
-;
-; The crit flag describes the calculation even if healing fails.
-; The function reads but does not modify target defensive stats.
-;-----------------------------------------------------------------
+    ; .include "lib/TryThawFireMove.asm"
 
 HealMoveDamage:
+    ;-----------------------------------------------------------------
+    ; Calculates healing from the user's offense, move power, averaged
+    ; user/target base defense, native damage variance, and
+    ; critical-hit chance, and external 8.8 multiplier,
+    ; then applies the healing to the target.
+    ; Offensive category is inferred from the move ID.
+    ;
+    ; r0: User entity pointer
+    ; r1: Target entity pointer
+    ; r2: Move pointer
+    ; r3: Healing multiplier (8.8 fixed, 0x100 = 100%)
+    ;
+    ; return r0: TryIncreaseHp success flag (1 = success, 0 = failure)
+    ; return r1: Critical heal flag (1 = critical, 0 = normal)
+    ; return r2: Requested healing amount (not actual HP gained)
+    ;-----------------------------------------------------------------
+
         push {r4-r8,lr}
         sub sp,sp,#8                 ; Native stack argument + alignment
 
@@ -44,6 +42,15 @@ HealMoveDamage:
         mov r5,r1                    ; Target
         mov r6,r2                    ; Move
         mov r7,r3                    ; External healing multiplier (8.8)
+
+        ; Fire move on frozen target: thaw, then x1.5 healing.
+        mov r0,r4                    ; User
+        mov r1,r5                    ; Target
+        mov r2,r6                    ; Move
+        mov r3,#2                    ; Healing message
+        bl TryThawFireMove
+        cmp r0,#0
+        addne r7,r7,r7,lsr #1        ; +50% to the 8.8 multiplier
 
         ; Get category from the move ID (move::id at +0x4).
         ldrh r0,[r6,#0x4]

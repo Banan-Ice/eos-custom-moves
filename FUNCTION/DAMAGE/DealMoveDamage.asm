@@ -53,6 +53,7 @@ DealMoveDamage:
         mov r0,r4                     ; Attacker
         mov r1,r5                     ; Target
         ldr r2,[sp,#4]                ; Move pointer
+        mov r3,#1
         bl TryThawFireMove
         cmp r0,#0
         movne r6,r6,lsr #1            ; Apply 50% penalty on thaw attempt

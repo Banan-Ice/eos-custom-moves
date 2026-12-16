@@ -25,9 +25,9 @@
 	.org MoveStartAddress
 	.area MaxSize	
 
-	;-----------------------------------------------------------------;
-	;                          MOVE EFFECT                            ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                          MOVE EFFECT                            ;
+;-----------------------------------------------------------------;
 
 Movement:
 
@@ -43,20 +43,19 @@ Movement:
         cmp r0,#0
         bne @@end_move             ; Successfully moved one tile
 
-        ; Only inspect the front entity if the destination was blocked.
-        cmp r2,#1                  ; Stop reason: blocked / occupied
-        bne @@end_move             ; Immobilized / invalid / other failure
+        ; Only an occupied destination needs ally/foe interaction.
+        cmp r2,#5                  ; Stop reason: occupied
+        bne @@end_move
 
     @@check_entity:
-    
         ; Retrieve the entity standing one tile ahead of the user.
         mov r0,r9                  ; Origin entity
         mov r1,#1                  ; One tile forward
-        mov r2,#0                  ; Use current facing direction
+        mov r2,#0                  ; Current facing direction
         bl GetAlignedTileAndEntity
-        cmp r3,#0                  ; Entity pointer (0 if none)
-        beq @@wall_collision
-        mov r4,r3                  ; Save target pointer
+        mov r4,r3                  ; Front entity pointer
+        cmp r4,#0
+        beq @@end_move             ; Defensive guard: no entity found
 
         mov r0,r9                  ; User
         mov r1,r4                  ; Target
@@ -100,16 +99,6 @@ Movement:
 
         b @@end_move
 
-    @@wall_collision:
-
-        ; Destination blocked with no entity: collide with a wall.
-        mov r0,r9                  ; User takes collision damage
-        mov r1,#1                  ; One blocked tile
-        mov r2,#COLLISION_WALL     ; Wall collision
-        bl DealCollisionDamage
-
-        b @@end_move
-
     @@end_move:
 
         pop {r4,lr}
@@ -122,9 +111,9 @@ Movement:
 
         .pool
 
-	;-----------------------------------------------------------------;
-	;                            STRINGS                              ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                            STRINGS                              ;
+;-----------------------------------------------------------------;
 
 .align 4
 movement_question_table:
@@ -155,9 +144,9 @@ movement_push_fr:
         .asciiz "Pousser"
 .align 4
 
-	;-----------------------------------------------------------------;
-	;                           FUNCTIONS                             ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                           FUNCTIONS                             ;
+;-----------------------------------------------------------------;
 
 .include "lib/GetAlignedTileAndEntity.asm"
 .include "lib/GetPositionAdjacentTile.asm"
@@ -197,7 +186,8 @@ movement_push_fr:
 .include "lib/SwapWithAdjacentEntity.asm"
 .include "lib/ShowChoiceMenu.asm"
 .include "lib/PushEntity.asm"
+.include "lib/IsEdgeCutting.asm"
 
-        .pool
-    .endarea
+.pool
+.endarea
 .close

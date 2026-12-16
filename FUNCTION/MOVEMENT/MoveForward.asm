@@ -4,13 +4,13 @@
 
     ; .include "lib/CanMoveForward.asm"
     ; .include "lib/MoveForwardOneTile.asm"
-    ; .include "lib/MoveForwardOneTileAnimation.asm"    
+    ; .include "lib/MoveForwardOneTileAnimation.asm"
+    ; .include "lib/DealCollisionDamage.asm"
     ; .include "lib/MoveForward.asm"
 
 MoveForward:
     ;-----------------------------------------------------------------
     ; Moves an entity forward by up to N tiles.
-    ; Each step is validated using CanMoveForward.
     ; Stops after a secondary terrain penalty if arrival effects are enabled.
     ;
     ; r0: Entity pointer
@@ -26,10 +26,11 @@ MoveForward:
     ;       2 = Moved with secondary terrain penalty
     ;   r2: Stop reason
     ;       0 = Distance limit reached
-    ;       1 = Next destination blocked / occupied
+    ;       1 = Blocked terrain / forbidden diagonal (wall collision applied)
     ;       2 = MoveForwardOneTile failed (e.g. immobilized)
     ;       3 = Secondary terrain penalty applied
     ;       4 = Invalid entity or negative distance
+    ;       5 = Next destination occupied by another monster
     ;
     ; Note: r1 records the LAST SUCCESSFUL step. If a later attempt
     ; fails, r1 still describes the preceding completed step.
@@ -59,6 +60,8 @@ MoveForward:
         bl CanMoveForward
         cmp r0,#0
         beq @@blocked
+        cmp r0,#2
+        beq @@occupied
 
         ; Move one tile and optionally resolve arrival effects.
         mov r0,r4
@@ -84,7 +87,17 @@ MoveForward:
         b @@end
 
     @@blocked:
-        mov r2,#1
+        ; A blocked destination (including forbidden diagonal) causes
+        ; one wall collision. An occupied tile never reaches this branch.
+        mov r0,r4                   ; Moving entity takes collision damage
+        mov r1,r5                   ; Number of tiles remaining
+        mov r2,#COLLISION_WALL      ; Wall collision
+        bl DealCollisionDamage
+        mov r2,#1                   ; Stop reason: blocked
+        b @@end
+
+    @@occupied:
+        mov r2,#5                   ; Stop reason: occupied
         b @@end
 
     @@move_failed:

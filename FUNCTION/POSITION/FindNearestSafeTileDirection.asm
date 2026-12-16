@@ -52,6 +52,7 @@ FindNearestSafeTileDirection:
         mov r0,r4
         mov r1,sp
         mov r2,#1                 ; Check monster occupancy
+        mov r3,#0                 ; No corner cutting
         bl CanForceMoveToTile
         cmp r0,#2
         blt @@direct_next
@@ -88,6 +89,7 @@ FindNearestSafeTileDirection:
         mov r0,r4
         mov r1,sp
         mov r2,#1                 ; Check monster occupancy
+        mov r3,#0                 ; No corner cutting
         bl CanForceMoveToTile
         cmp r0,#2
         blt @@first_step_next
@@ -116,6 +118,7 @@ FindNearestSafeTileDirection:
         mov r0,r4
         add r1,sp,#4
         mov r2,#1                 ; Check monster occupancy
+        mov r3,#0                 ; No corner cutting
         bl CanForceMoveToTile
         cmp r0,#2
         blt @@second_step_next

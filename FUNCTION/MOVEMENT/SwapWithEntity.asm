@@ -94,6 +94,7 @@ SwapWithEntity:
         mov r0,r4
         add r1,sp,#4                  ; Initiator goes to other's XY
         mov r2,#0                     ; Ignore occupancy during swap
+        mov r3,#1                     ; Allow corner cutting
         bl CanForceMoveToTile
         cmp r0,#2                     ; 2/3 = allowed terrain
         blt @@fail
@@ -101,6 +102,7 @@ SwapWithEntity:
         mov r0,r5
         mov r1,sp                     ; Other goes to initiator's XY
         mov r2,#0                     ; Ignore occupancy during swap
+        mov r3,#1                     ; Allow corner cutting
         bl CanForceMoveToTile
         cmp r0,#2                     ; 2/3 = allowed terrain
         blt @@fail

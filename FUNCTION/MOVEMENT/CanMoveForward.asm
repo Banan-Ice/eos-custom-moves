@@ -14,7 +14,9 @@ CanMoveForward:
     ; r0: Entity pointer
     ;
     ; return:
-    ;   r0: 1 = destination allowed, 0 = blocked / occupied / invalid
+    ;   r0: 0 = blocked / invalid
+    ;       1 = destination allowed
+    ;       2 = destination occupied by another monster
     ;   r1: Front tile X
     ;   r2: Front tile Y 
     ;-----------------------------------------------------------------
@@ -42,11 +44,14 @@ CanMoveForward:
         mov r0,r4
         mov r1,sp                 ; Destination position pointer
         mov r2,#1                 ; Check monster occupancy
+        mov r3,#0                 ; No corner cutting
         bl CanForceMoveToTile     ; 0=blocked, 1=occupied, 2/3=allowed
 
-        cmp r0,#2
-        movge r0,#1
-        movlt r0,#0
+        ; Normalize terrain results, preserving occupancy separately.
+        cmp r0,#1
+        moveq r0,#2               ; Occupied -> 2
+        movgt r0,#1               ; Allowed (2/3) -> 1
+        ; Blocked (0) remains 0
         b @@end
 
     @@invalid:

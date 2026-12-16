@@ -119,6 +119,7 @@ PushEntity:
         mov r0,r5
         mov r1,sp
         mov r2,#1                  ; Check monster occupancy
+        mov r3,#1                  ; Allow corner cutting
         bl CanForceMoveToTile
         cmp r0,#2
         blt @@collision

@@ -212,6 +212,7 @@ ShadowSneak:
 .include "lib/DealCollisionDamage.asm"
 .include "lib/BoostSpeedIfNeeded.asm"
 .include "lib/SendMessageCustom.asm"
+.include "lib/IsEdgeCutting.asm"
 .pool
 
 ;-----------------------------------------------------------------;

@@ -85,6 +85,7 @@ FindAvailableTileAroundEntity:
     @@force_check:
         ; Forced movement: 2=normal, 3=secondary/chasm allowed.
         mov r2,#0                     ; Do not recheck occupancy
+        mov r3,#1                     ; Allow corner cutting
         bl CanForceMoveToTile
         cmp r0,#2
         blt @@next_direction

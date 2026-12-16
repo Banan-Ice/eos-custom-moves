@@ -82,6 +82,8 @@ Attract:
 .include "lib/ResolveEntityArrival.asm"
 .include "lib/SendMessageCustom.asm"
 .include "lib/BoostSpeedIfNeeded.asm"
+.include "lib/IsEdgeCutting.asm"
+.include "lib/DealCollisionDamage.asm"
 
 .pool
 .endarea

@@ -79,6 +79,7 @@ Roar:
 .include "lib/ResolveEntityArrival.asm"
 .include "lib/PushEntity.asm"
 .include "lib/BoostSpeedIfNeeded.asm"
+.include "lib/IsEdgeCutting.asm"
 
 .pool
 .endarea

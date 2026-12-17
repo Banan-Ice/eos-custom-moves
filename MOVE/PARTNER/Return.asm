@@ -3,7 +3,7 @@
 ; ---
 ; [Bonus Action]
 ; Retraces the tiles occupied during the last 4 movements.
-; If a Pokémon occupies one of these tiles, pushes it to a valid adjacent tile.
+; If a Pokémon occupies one of these tiles, attempts to splash it away.
 ; Fully restores Movement's PP if at least one movement is performed.
 ; ---
 ; Target : User
@@ -17,22 +17,17 @@
 .definelabel MaxSize, 0x2598
 
 ; For EU
-.include "lib/stdlib_eu.asm"
-.include "lib/dunlib_eu.asm"
 .definelabel MoveStartAddress, 0x02330B74
 .definelabel MoveJumpAddress, 0x0233310C
 
-.definelabel CannotStandOnTileNoMonsterCheck, 0x2300384
-.definelabel GetTileSafe, 0x2336D34
-.definelabel GetDirectionTowardsPosition, 0x22E99D0
 
 .create "./code_out.bin", 0x02330B74
         .org MoveStartAddress
         .area MaxSize
 
-	;-----------------------------------------------------------------;
-	;                          MOVE EFFECT                            ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                          MOVE EFFECT                            ;
+;-----------------------------------------------------------------;
 
 Return:
 
@@ -40,7 +35,7 @@ Return:
         sub sp,sp,#0x18
 
         mov r10,#0
-        mov r6,#0                   ; Number of successful warps
+        mov r6,#0                   ; Number of successful blinks
 
         ; Cache historical positions.
         ldr r4,[r9,#0xB4]
@@ -69,31 +64,6 @@ Return:
         ldrb r0,[r4,#0x4C]
         str r0,[sp,#0x10]
 
-        ; check -4 destination.
-        mov r0,r9
-        add r1,sp,#0x0C
-        bl CannotStandOnTileNoMonsterCheck
-        cmp r0,#0
-        bne @@cancel_move
-
-        ; check -4 entity.
-        ldrsh r0,[sp,#0x0C]
-        ldrsh r1,[sp,#0x0E]
-        bl GetTileSafe
-        cmp r0,#0               ; unvalid tile
-        beq @@cancel_move
-        ldr r4,[r0,#0xC]
-        cmp r4,#0               ; unoccupied tile
-        beq @@start_return
-        cmp r4,r9
-        beq @@start_return      ; user on tile
-
-        ; check if entity on -4 can splash
-        mov r0,r4
-        bl CanSplash
-        cmp r0,#0
-        beq @@cancel_move
-
     @@start_return:
         mov r5,#0              ; History index 0..3
 
@@ -102,82 +72,30 @@ Return:
         bge @@finish_return
 
         ; Skip positions identical to the user's CURRENT logical tile.
-        ; This also skips consecutive repeats after previous logical warps.
         add r7,sp,r5,lsl #2        ; Destination position pointer
         ldr r0,[r9,#0x4]
         ldr r1,[r7]
         cmp r0,r1
         beq @@advance_index 
 
-        ; Validate terrain without rejecting an occupied tile.
+        ; Blink to the recorded position
         mov r0,r9
         mov r1,r7
-        bl CannotStandOnTileNoMonsterCheck
+        mov r2,#1                   ; Resolve arrival tile triggers
+        bl BlinkOneTile
         cmp r0,#0
-        bne @@invalid_position
-
-        ; Preferred Splash direction is the direction of this warp.
-        add r0,r9,#0x4
-        mov r1,r7
-        bl GetDirectionTowardsPosition
-        and r8,r0,#7
-
-        ; Look for an occupant of the historical destination.
-        ldrsh r0,[r7]
-        ldrsh r1,[r7,#2]
-        bl GetTileSafe
-        cmp r0,#0
-        beq @@invalid_position
-        ; Save the original occupant before WarpOneTile updates tile occupancy.
-        ldr r4,[r0,#0xC]
-        cmp r4,r9
-        moveq r4,#0
-
-        ; Warp
-        mov r0,r9
-        add r1,sp,r5,lsl #2
-        mov r2,#0                   ; Defer tile triggers until after Splash
-        bl WarpOneTile
-        cmp r0,#0
-        addne r6,r6,#1
-
-        cmp r4,#0
-        beq @@check_arrival_tile
-
-        mov r0,r9
-        mov r1,r4
-        mov r2,r8
-        bl TrySplashEntity
-        cmp r0,#0
-        bne @@check_arrival_tile
-
-        ; Intermediate Splash failure is tolerated; final failure cancels.
-        ; Do not trigger arrival effects while both monsters still overlap.
-        cmp r5,#3
-        beq @@cancel_move
+        beq @@finish_return         ; Failure or abort: stop immediately
+        add r6,r6,#1
+        cmp r0,#2
+        beq @@finish_return         ; Secondary terrain penalty: stop chaining
         b @@advance_index
 
-    @@check_arrival_tile:
-
-        ; Only check after the destination is free (or was already empty).
-        mov r0,r9
-        bl CheckTileTriggers
-
     @@advance_index:
-
         add r5,r5,#1
         b @@next_position
 
-    @@invalid_position:
-
-        ; Skip inaccessible intermediate positions; fail on inaccessible -4.
-        cmp r5,#3
-        bne @@advance_index
-        b @@cancel_move
-
     @@finish_return:
-
-        ; Return must have performed at least one warp
+        ; Return must have performed at least one blink
         cmp r6,#0
         beq @@cancel_move
 
@@ -192,7 +110,6 @@ Return:
         b @@end_move
 
     @@cancel_move:
-
         cmp r6,#0
         bne @@cancel_after_movement
         mov r0,r9
@@ -212,17 +129,42 @@ Return:
 
         b MoveJumpAddress
 
-	;-----------------------------------------------------------------;
-	;                           FUNCTIONS                             ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                           FUNCTIONS                             ;
+;-----------------------------------------------------------------;
 
-.include "lib/WarpOneTile.asm"
-.include "lib/TrySplashEntity.asm"
-.include "lib/CanSplash.asm"
+.include "lib/GetAlignedTileAndEntity.asm"
+.include "lib/GetPositionAdjacentTile.asm"
+.include "lib/GetEntityDirection.asm"
+.include "lib/GetEntityAtPosition.asm"
+.include "lib/MoveForwardOneTileAnimation.asm"
+.include "lib/MoveForwardOneTile.asm"
+.include "lib/BlinkOneTileAnimation.asm"
+.include "lib/BlinkOneTile.asm"  
+.include "lib/SplashEntityOneTile.asm"
+.include "lib/IsEntityImmobilized.asm"
+.include "lib/GetTileTerrainInfo.asm"
+.include "lib/IsEdgeCutting.asm"
+.include "lib/CanForceMoveToTile.asm"
 .include "lib/CheckTileTriggers.asm"
+.include "lib/GetCurrentSecondaryTerrainType.asm"
+.include "lib/GetEntitySecondaryTerrainType.asm"
+.include "lib/FindNearestSafeTileDirection.asm"
+.include "lib/TryTerrainSplash.asm"
+.include "lib/WaterTilePenalty.asm"
+.include "lib/LavaTilePenalty.asm"
+.include "lib/ChasmTilePenalty.asm"
+.include "lib/ApplySecondaryTerrainPenalty.asm"
+.include "lib/ResolveEntityArrival.asm"
+.include "lib/SendMessageCustom.asm"
+.include "lib/IsEntityAlive.asm"
+.include "lib/IsEntityAirborne.asm"
+.include "lib/IsEntityBurnt.asm"
+.include "lib/DealFixedDamageWithMessage.asm"
+.include "lib/DealTargetFractionHPWithMessage.asm"
 .include "lib/BoostSpeedIfNeeded.asm"
 .include "lib/RestoreMovePPById.asm"
 
-        .pool
-    .endarea
+.pool
+.endarea
 .close

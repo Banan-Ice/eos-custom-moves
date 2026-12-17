@@ -32,9 +32,9 @@
 	.org MoveStartAddress
 	.area MaxSize
 
-	;-----------------------------------------------------------------;
-	;                          MOVE EFFECT                            ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                          MOVE EFFECT                            ;
+;-----------------------------------------------------------------;
 
 Absorb:
 
@@ -80,7 +80,7 @@ Absorb:
 
 		b @@foe_cleanup
 
-@@ally_target:
+	@@ally_target:
 
         ; Determine how much HP can be removed without fainting the ally.
         ldr r0,[r4,#0xB4]
@@ -122,7 +122,7 @@ Absorb:
 		
         b @@ally_cleanup
 
-@@already_one_hp:
+	@@already_one_hp:
 
         ; Display the target's name in the message.
         mov r0,r9                  ; Message context
@@ -133,15 +133,15 @@ Absorb:
 
         b @@end_move
 
-@@foe_cleanup:
+	@@foe_cleanup:
 		add sp,sp,#8
 		b @@end_move
 	
-@@ally_cleanup:
+	@@ally_cleanup:
         add sp,sp,#8
 		b @@end_move
 
-@@end_move:
+	@@end_move:
 
 		; ACTION: Restore PP
         mov r0,r9
@@ -149,9 +149,9 @@ Absorb:
 
 		b MoveJumpAddress
 
-	;-----------------------------------------------------------------;
-	;                           FUNCTIONS                             ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                           FUNCTIONS                             ;
+;-----------------------------------------------------------------;
 
 Animation_CreateReviverSeed_SealMove:
 

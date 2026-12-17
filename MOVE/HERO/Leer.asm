@@ -21,7 +21,6 @@
 .definelabel MoveJumpAddress, 0x0233310C
 
 .definelabel TryInflictFocusEnergyStatus, 0x23167E4
-.definelabel LowerDefensiveStat, 0x2314274
 .definelabel PlayEffectAnimationEntityStandard, 0x22E4C98
 
 ; File creation
@@ -36,22 +35,11 @@
 Leer:
 
 		; -1 Def & -1 Sp. Def
-		sub sp,sp,#8
 		mov r0,r9
 		mov r1,r4
-		mov r2,#0
-		mov r3,#1
-		str r3,[sp]
-		str r3,[sp,#4]
-		bl LowerDefensiveStat
-		mov r0,r9
-		mov r1,r4
-		mov r2,#1
-		mov r3,#1
-		str r3,[sp]
-		str r3,[sp,#4]
-		bl LowerDefensiveStat
-		add sp,sp,#8
+		mov r2,#2
+		mov r3,#-1
+		bl ModifyDefensiveStat
 
         ; Determine attack position
         mov r0,r9
@@ -104,6 +92,7 @@ Leer:
 .include "lib/TurnMonsterAround.asm"
 .include "lib/BoostSpeedIfNeeded.asm"
 .include "lib/SendMessageCustom.asm"
+.include "lib/ModifyDefensiveStat.asm"
 
 .pool
 		

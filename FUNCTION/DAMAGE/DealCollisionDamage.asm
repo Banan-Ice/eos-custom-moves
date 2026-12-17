@@ -98,7 +98,7 @@ DealCollisionDamage:
 
         ; Wall: animation 54; monster/blocker: animation 306.
         mov r0,r4                  ; Target
-        ldr r1,=306
+        ldr r1,=345
         cmp r6,#COLLISION_WALL
         moveq r1,#54
         bl PlayEffectAnimationEntityStandard

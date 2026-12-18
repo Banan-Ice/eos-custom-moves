@@ -123,9 +123,8 @@ Return:
         add sp,sp,#0x18
         pop {r4-r8,lr}
 
-        ; BONUS ACTION: +1 Speed
-        mov r0,r9
-        bl BoostSpeedIfNeeded
+        mov r0,#0
+        bl EndAction
 
         b MoveJumpAddress
 
@@ -162,7 +161,7 @@ Return:
 .include "lib/IsEntityBurnt.asm"
 .include "lib/DealFixedDamageWithMessage.asm"
 .include "lib/DealTargetFractionHPWithMessage.asm"
-.include "lib/BoostSpeedIfNeeded.asm"
+.include "lib/EndAction.asm"
 .include "lib/RestoreMovePPById.asm"
 
 .pool

@@ -142,10 +142,8 @@ Absorb:
 		b @@end_move
 
 	@@end_move:
-
-		; ACTION: Restore PP
-        mov r0,r9
-		bl RestoreAllPPIfNeeded
+        mov r0,#1
+		bl EndAction
 
 		b MoveJumpAddress
 
@@ -182,13 +180,16 @@ Animation_CreateReviverSeed_SealMove:
 
 .include "lib/CreateItemInBag.asm"
 .include "lib/SendMessageCustom.asm"
-.include "lib/RestoreAllPPIfNeeded.asm"
+.include "lib/EndAction.asm"
 .include "lib/IsTargetAlly.asm"
 .include "lib/GetAttackPosition.asm"
 .include "lib/IsEntityAlive.asm"
 .include "lib/DealMoveDamage.asm"
 .include "lib/DealMoveFixedDamage.asm"
 .include "lib/SealUniqueAction.asm"
+.include "lib/TryThawFireMove.asm"
+.include "lib/handleattackposition.asm"
+
 .pool
 
 	;-----------------------------------------------------------------;

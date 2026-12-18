@@ -24,9 +24,9 @@
 	.org MoveStartAddress
 	.area MaxSize
 
-	;-----------------------------------------------------------------;
-	;                          MOVE EFFECT                            ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                          MOVE EFFECT                            ;
+;-----------------------------------------------------------------;
 
 MysticalFire:
 
@@ -57,15 +57,14 @@ MysticalFire:
 		mov r10,r0                 ; Healing success flag
 				
 	@@end_move:
-		; ACTION: Restore PP
-        mov r0,r9
-		bl RestoreAllPPIfNeeded
+        mov r0,#1
+		bl EndAction
 
 		b MoveJumpAddress
 
-	;-----------------------------------------------------------------;
-	;                           FUNCTIONS                             ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                           FUNCTIONS                             ;
+;-----------------------------------------------------------------;
 
 .include "lib/GetAttackPosition.asm"
 .include "lib/SendMessageCustom.asm"
@@ -73,7 +72,7 @@ MysticalFire:
 .include "lib/TryThawFireMove.asm"
 .include "lib/HandleAttackPosition.asm"
 .include "lib/DealMoveDamage.asm"
-.include "lib/RestoreAllPPIfNeeded.asm"
+.include "lib/EndAction.asm"
 .include "lib/IsTargetAlly.asm"
 .include "lib/HealTargetFractionMaxHP.asm"
 .include "lib/CalculateMoveHealing.asm"

@@ -83,9 +83,8 @@ TrumpCard:
         add sp,sp,#4
         pop {r4-r5,lr}
 
-        ; BONUS ACTION: +1 Speed
-        mov r0,r9
-        bl BoostSpeedIfNeeded
+        mov r0,#0
+        bl EndAction
 
         b MoveJumpAddress
 
@@ -93,7 +92,7 @@ TrumpCard:
 ;                           FUNCTIONS                             ;
 ;-----------------------------------------------------------------;
 
-.include "lib/BoostSpeedIfNeeded.asm"
+.include "lib/EndAction.asm"
 .include "lib/SealUniqueAction.asm"
 .include "lib/SendMessageCustom.asm"
 

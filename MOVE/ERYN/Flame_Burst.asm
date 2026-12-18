@@ -29,9 +29,9 @@
     .org MoveStartAddress
     .area MaxSize
 
-	;-----------------------------------------------------------------;
-	;                          MOVE EFFECT                            ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                          MOVE EFFECT                            ;
+;-----------------------------------------------------------------;
 
 FlameBurst:
 
@@ -102,8 +102,8 @@ FlameBurst:
         add sp,sp,#20
         pop {r4-r7,lr} 
 
-        mov r0,r9
-        bl RestoreAllPPIfNeeded
+        mov r0,#1
+        bl EndAction
         
         b MoveJumpAddress
 
@@ -122,7 +122,7 @@ FlameBurst:
 .include "lib/IsTargetAlly.asm"
 .include "lib/GetAlignedTileAndEntity.asm"
 .include "lib/FindNextAdjacentEntity.asm"
-.include "lib/RestoreAllPPIfNeeded.asm"
+.include "lib/EndAction.asm"
 
 .pool
 .endarea

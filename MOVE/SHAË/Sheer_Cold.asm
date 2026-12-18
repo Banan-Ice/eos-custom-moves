@@ -25,9 +25,9 @@
 	.org MoveStartAddress
 	.area MaxSize
 
-	;-----------------------------------------------------------------;
-	;                          MOVE EFFECT                            ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                          MOVE EFFECT                            ;
+;-----------------------------------------------------------------;
 		
 SheerCold:
 
@@ -38,10 +38,8 @@ SheerCold:
         bl TryInflictFrozenStatus
 
 	@@end_move:
-
-        ; BONUS ACTION: +1 Speed
-        mov r0,r9
-        bl BoostSpeedIfNeeded
+        mov r0,#0
+        bl EndAction
 
 		b MoveJumpAddress
 
@@ -49,7 +47,7 @@ SheerCold:
 ;                           FUNCTIONS                             ;
 ;-----------------------------------------------------------------;
 
-.include "lib/BoostSpeedIfNeeded.asm"
+.include "lib/EndAction.asm"
 
 .pool
 .endarea

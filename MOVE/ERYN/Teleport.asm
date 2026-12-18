@@ -47,7 +47,7 @@ Teleport:
         mov r1,r4                   ; Optional starting position
         bl SelectTile
         cmp r0,#0                   ; B: cancel / selection unavailable
-        beq @@end
+        beq @@end_move
 
         str r1,[sp]                 ; Save selected packed X/Y (2 x int16).
         cmp r2,#0                   ; r2 = occupying entity, or NULL
@@ -59,7 +59,7 @@ Teleport:
         mov r2,#1                   ; Resolve arrival effects
         bl WarpOneTile
         cmp r0,#0                   ; 0: warp failed, 1 or 2: warped
-        beq @@end
+        beq @@end_move
 
         ; Nausea message, only after an actual teleportation.
         mov r0,r9                   ; Message context: user
@@ -74,16 +74,19 @@ Teleport:
         mov r2,#2                   ; Both offensive stats
         mvn r3,#0                   ; -1 stage
         bl ModifyOffensiveStat
-        b @@end
+        b @@end_move
 
     @@occupied:
         ; Restart at the last confirmed tile
         mov r4,sp
         b @@select_tile
 
-    @@end:
+    @@end_move:
         add sp,sp,#8
         pop {r4,lr}
+
+        mov r0,#0
+        bl EndAction
 
         b MoveJumpAddress
 
@@ -119,6 +122,7 @@ Teleport:
 .include "lib/DealFixedDamageWithMessage.asm"
 .include "lib/SelectTile.asm"
 .include "lib/ModifyOffensiveStat.asm"
+.include "lib/EndAction.asm"
 
 .pool
 

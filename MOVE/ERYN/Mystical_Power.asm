@@ -27,9 +27,9 @@
 	.org MoveStartAddress
 	.area MaxSize
 
-	;-----------------------------------------------------------------;
-	;                          MOVE EFFECT                            ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                          MOVE EFFECT                            ;
+;-----------------------------------------------------------------;
 
 MysticalPower:
 
@@ -64,17 +64,16 @@ MysticalPower:
 		bl TryInflictSafeguardStatus
 
 	@@end_move:
-		; ACTION: Restore PP
-        mov r0,r9
-		bl RestoreAllPPIfNeeded
+		mov r0,#1
+        bl EndAction
 
 		b MoveJumpAddress
 
-	;-----------------------------------------------------------------;
-	;                           FUNCTIONS                             ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                           FUNCTIONS                             ;
+;-----------------------------------------------------------------;
 
-.include "lib/RestoreAllPPIfNeeded.asm"
+.include "lib/EndAction.asm"
 .include "lib/IsTargetAlly.asm"
 .include "lib/IsEntityAlive.asm"
 .include "lib/GetAttackPosition.asm"

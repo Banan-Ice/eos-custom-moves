@@ -47,10 +47,8 @@ Pursuit:
         bl DealMoveDamage          ; Applies its own position effect as well
 
 	@@end_move:
-
-        ; ACTION: Restore PP
-        mov r0,r9
-        bl RestoreAllPPIfNeeded
+        mov r0,#1
+        bl EndAction
 
         b MoveJumpAddress
 
@@ -64,7 +62,7 @@ Pursuit:
 .include "lib/HandleAttackPosition.asm"
 .include "lib/TryThawFireMove.asm"
 .include "lib/DealMoveDamage.asm"
-.include "lib/RestoreAllPPIfNeeded.asm"
+.include "lib/EndAction.asm"
 
 .pool
 .endarea

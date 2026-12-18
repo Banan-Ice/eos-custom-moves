@@ -25,9 +25,9 @@
 	.org MoveStartAddress
 	.area MaxSize
     
-	;-----------------------------------------------------------------;
-	;                          MOVE EFFECT                            ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                          MOVE EFFECT                            ;
+;-----------------------------------------------------------------;
 		
 Attract:
 
@@ -45,15 +45,14 @@ Attract:
 
     @@end_move:
 
-        ; BONUS ACTION: +1 Speed
-        mov r0,r9
-        bl BoostSpeedIfNeeded
+        mov r0,#0
+        bl EndAction
 
 		b MoveJumpAddress
 
-	;-----------------------------------------------------------------;
-	;                           FUNCTIONS                             ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                           FUNCTIONS                             ;
+;-----------------------------------------------------------------;
 
 .include "lib/IsEntityAlive.asm"
 .include "lib/IsEntityAirborne.asm"
@@ -81,7 +80,7 @@ Attract:
 .include "lib/CheckTileTriggers.asm"
 .include "lib/ResolveEntityArrival.asm"
 .include "lib/SendMessageCustom.asm"
-.include "lib/BoostSpeedIfNeeded.asm"
+.include "lib/EndAction.asm"
 .include "lib/IsEdgeCutting.asm"
 .include "lib/DealCollisionDamage.asm"
 

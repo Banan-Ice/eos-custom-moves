@@ -175,9 +175,8 @@ ShadowSneak:
         add sp,sp,#8
         pop {r4,lr}
 
-        ; BONUS ACTION: +1 Speed
-        mov r0,r9
-        bl BoostSpeedIfNeeded
+        mov r0,#0
+        bl EndAction
 
         b MoveJumpAddress
 
@@ -210,7 +209,7 @@ ShadowSneak:
 .include "lib/CheckTileTriggers.asm"
 .include "lib/ResolveEntityArrival.asm"
 .include "lib/DealCollisionDamage.asm"
-.include "lib/BoostSpeedIfNeeded.asm"
+.include "lib/EndAction.asm"
 .include "lib/SendMessageCustom.asm"
 .include "lib/IsEdgeCutting.asm"
 .pool

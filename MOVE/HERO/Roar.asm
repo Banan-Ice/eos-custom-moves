@@ -23,9 +23,9 @@
 	.org MoveStartAddress
 	.area MaxSize
 
-	;-----------------------------------------------------------------;
-	;                          MOVE EFFECT                            ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                          MOVE EFFECT                            ;
+;-----------------------------------------------------------------;
 
 Roar:
 
@@ -37,16 +37,14 @@ Roar:
         bl PushEntity
 
     @@end_move:
-		
-        ; BONUS ACTION: +1 Speed
-        mov r0,r9
-        bl BoostSpeedIfNeeded
+        mov r0,#0
+        bl EndAction
 
 		b MoveJumpAddress
 
-	;-----------------------------------------------------------------;
-	;                           FUNCTIONS                             ;
-	;-----------------------------------------------------------------;
+;-----------------------------------------------------------------;
+;                           FUNCTIONS                             ;
+;-----------------------------------------------------------------;
 
 .include "lib/SendMessageCustom.asm"
 .include "lib/IsEntityAlive.asm"
@@ -78,7 +76,7 @@ Roar:
 .include "lib/CheckTileTriggers.asm"
 .include "lib/ResolveEntityArrival.asm"
 .include "lib/PushEntity.asm"
-.include "lib/BoostSpeedIfNeeded.asm"
+.include "lib/EndAction.asm"
 .include "lib/IsEdgeCutting.asm"
 
 .pool

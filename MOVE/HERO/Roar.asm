@@ -79,6 +79,8 @@ Roar:
 .include "lib/PushEntity.asm"
 .include "lib/EndAction.asm"
 .include "lib/IsEdgeCutting.asm"
+.include "lib/PointCameraToPos.asm" 
+.include "lib/SlideEntityToPos.asm"
 
 .pool
 .endarea

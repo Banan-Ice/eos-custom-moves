@@ -169,6 +169,7 @@ Return:
 .include "lib/EndAction.asm"
 .include "lib/RestoreMovePPById.asm"
 .include "lib/WaitFrame.asm"
+.include "lib/SlideEntityToPos.asm"
 
 ;-----------------------------------------------------------------;
 ;                          CHOICE MENU                             ;

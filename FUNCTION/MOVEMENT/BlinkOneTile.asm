@@ -148,6 +148,7 @@ BlinkOneTile:
         cmp r5,#0
         beq @@result_no_penalty
         mov r0,r4
+        mov r1,#1                 ; Enable camera slide
         bl ResolveEntityArrival   ; 0 = no penalty, 1 = secondary penalty
 
         ; An aborted blink returns 0, even if arrival effects occurred.

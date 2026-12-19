@@ -81,6 +81,7 @@ MoveForwardOneTile:
         cmp r7,#0
         beq @@success
         mov r0,r4
+        mov r1,#1                    ; Enable camera slide
         bl ResolveEntityArrival
         cmp r0,#0
         movne r0,#2                  ; Moved with terrain penalty

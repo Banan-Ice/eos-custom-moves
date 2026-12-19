@@ -32,7 +32,9 @@
 SelectTile:
     ; -----------------------------------------------------------------------------
     ; Interactively selects a tile in the starting position's room using the D-Pad.
-    ; The camera returns to the user on confirmation or cancellation.
+    ; The camera slides back to the user on confirmation or cancellation.
+    ;
+    ; Requires SlideCameraToMonster (lib/PointCameraToPos.asm) in caller.
     ;
     ; r0: User entity pointer
     ; r1: Optional starting tile position pointer (signed int16 X/Y) 
@@ -259,15 +261,13 @@ SelectTile:
 
     @@restore_camera:
         bl HideTileGrid
-        str r4,[r8,#0x22C]        ; Always restore camera to ORIGINAL user
 
-        ; Let the camera recenter on the user before leaving.
-        mov r10,#10
-    @@recenter:
-        mov r0,#0
-        bl AdvanceFrame
-        subs r10,r10,#1
-        bne @@recenter
+        ; Slide the camera back to the original user in 16 frames.
+        mov r0,r4                  ; Destination: original user
+        mov r1,r4                  ; Source entity for temporary copy
+        mov r2,r11                 ; Existing 0xB8-byte camera buffer
+        mov r3,#16                 ; Slide duration (frames)
+        bl SlideCameraToMonster
 
         mov r0,r5                  ; Confirmation status (0/1)
         mov r1,r7                  ; Packed selected X/Y, or 0

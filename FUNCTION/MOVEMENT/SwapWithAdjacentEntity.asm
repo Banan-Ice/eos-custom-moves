@@ -105,8 +105,10 @@ SwapWithAdjacentEntity:
         cmp r6,#0
         beq @@success
         mov r0,r5
+        mov r1,#0
         bl ResolveEntityArrival
         mov r0,r4
+        mov r1,#0
         bl ResolveEntityArrival
 
     @@success:

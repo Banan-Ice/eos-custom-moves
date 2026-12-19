@@ -127,6 +127,9 @@ Teleport:
 .include "lib/SelectTile.asm"
 .include "lib/ModifyOffensiveStat.asm"
 .include "lib/EndAction.asm"
+.include "lib/PointCameraToPos.asm"
+.include "lib/WaitFrame.asm" 
+.include "lib/SlideEntityToPos.asm"
 
 .pool
 

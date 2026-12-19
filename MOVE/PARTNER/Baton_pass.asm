@@ -130,6 +130,9 @@ BatonPass:
 .include "lib/SelectTile.asm"
 .include "lib/EndAction.asm"
 .include "lib/IsEdgeCutting.asm"
+.include "lib/PointCameraToPos.asm" 
+.include "lib/WaitFrame.asm" 
+.include "lib/SlideEntityToPos.asm"
 
 .pool
 

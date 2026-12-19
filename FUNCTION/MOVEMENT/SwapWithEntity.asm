@@ -144,8 +144,10 @@ SwapWithEntity:
         beq @@swap_success
 
         mov r0,r5
+        mov r1,#1
         bl ResolveEntityArrival
         mov r0,r4
+        mov r1,#1
         bl ResolveEntityArrival
 
     @@swap_success:

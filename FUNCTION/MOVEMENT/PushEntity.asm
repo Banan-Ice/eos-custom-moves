@@ -5,9 +5,6 @@
     .ifndef GetTileSafe
         .definelabel GetTileSafe, 0x2336D34
     .endif
-    .ifndef PointCameraToMonster
-        .definelabel PointCameraToMonster, 0x22E3804
-    .endif
     .ifndef GetDirectionTowardsPosition
         .definelabel GetDirectionTowardsPosition, 0x22E99D0
     .endif
@@ -46,6 +43,7 @@
     ;.include "lib/CheckTileTriggers.asm"
     ;.include "lib/ResolveEntityArrival.asm"
     ;.include "lib/PushEntity.asm"
+    ;.include "lib/PointCameraToPos.asm" 
 
 PushEntity:
     ;-----------------------------------------------------------------
@@ -62,7 +60,7 @@ PushEntity:
     ;-----------------------------------------------------------------
 
         push {r4-r6,r8,r10-r11,lr}     ; 28 bytes
-        sub sp,sp,#0xC                ; 12 bytes; total stack alignment = 40
+        sub sp,sp,#0xC4               ; 12 bytes scratch + 0xB8 temporary entity
 
         mov r4,r0                     ; Pusher
         mov r5,r1                     ; Target
@@ -102,10 +100,12 @@ PushEntity:
 
     @@start_push:
 
-        ; Follow the pushed target throughout the entire resolution.
-        mov r0,r5
-        mov r1,#1
-        bl PointCameraToMonster
+        ; Slide camera to the pushed target over 8 frames.
+        mov r0,r5                     ; Destination: pushed target
+        mov r1,r4                     ; Source entity: pusher
+        add r2,sp,#0xC                ; Temporary 0xB8-byte entity buffer
+        mov r3,#4                     ; Slide duration (frames)
+        bl SlideCameraToMonster
 
     @@push_loop:
 
@@ -221,14 +221,20 @@ PushEntity:
         mov r0,#24
         bl WaitFrame
 
-        ; Restore camera focus to pusher.
-        mov r0,r4
-        mov r1,#1
-        bl PointCameraToMonster
+        ; Slide camera back to the pusher over 16 frames.
+        mov r0,r4                     ; Destination: pusher
+        mov r1,r4                     ; Source entity: pusher
+        add r2,sp,#0xC                ; Reuse the same temporary entity buffer
+        mov r3,#16                    ; Slide duration (frames)
+        bl SlideCameraToMonster
+
+        ; Wait 24 frames before restoring camera.
+        mov r0,#10
+        bl WaitFrame
 
     @@end_no_camera:
         mov r0,r11                    ; Tiles actually pushed
-        add sp,sp,#0xC
+        add sp,sp,#0xC4
         pop {r4-r6,r8,r10-r11,pc}
 
 .pool

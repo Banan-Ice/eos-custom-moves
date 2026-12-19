@@ -1,12 +1,6 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-.ifndef MoveMonsterToPos
-    .definelabel MoveMonsterToPos, 0x22F8FFC
-.endif
-.ifndef UpdateEntityPixelPos
-    .definelabel UpdateEntityPixelPos, 0x22E2380
-.endif
 .ifndef PlayEffectAnimationPos
     .definelabel PlayEffectAnimationPos, 0x22E418C
 .endif
@@ -17,6 +11,7 @@
 ; .include "lib/IsEntityImmobilized.asm"
 ; .include "lib/CanForceMoveToTile.asm"
 ; .include "lib/ResolveEntityArrival.asm"
+; .include "lib/SlideEntityToPos.asm"
 ; .include "lib/SendMessageCustom.asm"
 
 WarpOneTile:
@@ -94,17 +89,12 @@ WarpOneTile:
         mov r2,#1                  ; Wait if blocking
         bl PlayEffectAnimationPos
 
-        ; Move the monster logically while its sprite is hidden.
-        mov r0,r4
-        ldrsh r1,[sp]              ; Destination X
-        ldrsh r2,[sp,#2]           ; Destination Y
-        mov r3,#0                  ; Preserve position history
-        bl MoveMonsterToPos
-
-        ; Synchronize the sprite to its new logical position.
-        mov r0,r4
-        mov r1,#0
-        bl UpdateEntityPixelPos
+        ; Slide the HIDDEN monster graphically to its destination.
+        mov r0,r4                  ; Real monster
+        mov r1,sp                  ; Validated destination XY
+        mov r2,#16                 ; 16 frames duration
+        mov r3,#1                  ; Real-monster mode
+        bl SlideEntityToPos
 
         ; Play arrival effect 160 at the destination.
         mov r0,sp                  ; Destination XY pointer
@@ -127,6 +117,7 @@ WarpOneTile:
         cmp r5,#0
         beq @@moved
         mov r0,r4
+        mov r1,#1
         bl ResolveEntityArrival
         cmp r0,#0
         movne r0,#2

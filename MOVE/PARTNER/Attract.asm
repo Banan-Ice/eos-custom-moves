@@ -46,6 +46,7 @@ Attract:
     @@end_move:
 
         mov r0,#0
+        mov r1,#0
         bl EndAction
 
 		b MoveJumpAddress

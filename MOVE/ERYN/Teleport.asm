@@ -47,7 +47,8 @@ Teleport:
         mov r1,r4                   ; Optional starting position
         bl SelectTile
         cmp r0,#0                   ; B: cancel / selection unavailable
-        beq @@end_move
+        moveq r1,#1                 ; Preserve PP if selection was cancelled
+        beq @@finish_move
 
         str r1,[sp]                 ; Save selected packed X/Y (2 x int16).
         cmp r2,#0                   ; r2 = occupying entity, or NULL
@@ -82,6 +83,9 @@ Teleport:
         b @@select_tile
 
     @@end_move:
+        mov r1,#0                   ; Normal execution: consume PP
+
+    @@finish_move:
         add sp,sp,#8
         pop {r4,lr}
 

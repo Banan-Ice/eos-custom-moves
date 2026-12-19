@@ -176,6 +176,7 @@ ShadowSneak:
         pop {r4,lr}
 
         mov r0,#0
+        mov r1,#0
         bl EndAction
 
         b MoveJumpAddress

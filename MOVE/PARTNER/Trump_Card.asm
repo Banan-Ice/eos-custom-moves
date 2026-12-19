@@ -46,7 +46,8 @@ TrumpCard:
         ldrh r0,[r4,#0x4]             ; First move ID
         ldr r1,=MOVE_TRUMP_CARD
         cmp r0,r1
-        beq @@end_move
+        moveq r1,#1                   ; First move is Trump Card: preserve PP
+        beq @@finish_move
 
         ; Check whether the first move is sealed.
         ldrh r0,[r4,#0x2]             ; Move flags2
@@ -80,10 +81,13 @@ TrumpCard:
         bl SealUniqueAction
 
     @@end_move:
+        mov r1,#0                     ; Normal effect: consume PP
+
+    @@finish_move:
         add sp,sp,#4
         pop {r4-r5,lr}
 
-        mov r0,#0
+        mov r0,#0                     ; Bonus action
         bl EndAction
 
         b MoveJumpAddress

@@ -49,7 +49,8 @@ BatonPass:
         mov r1,r4                   ; Optional starting position (0 or sp)
         bl SelectTile
         cmp r0,#0                   ; B: cancel / selection unavailable
-        beq @@end_move
+        moveq r1,#1                 ; Preserve PP if selection was cancelled
+        beq @@finish_move
 
         str r1,[sp]                 ; Preserve selected packed X/Y.
         cmp r2,#0                   ; Reject empty tiles.
@@ -85,6 +86,9 @@ BatonPass:
         b @@select_tile
 
     @@end_move:
+        mov r1,#0                   ; Normal execution: consume PP
+
+    @@finish_move:
         add sp,sp,#8
         pop {r4,lr}
 

@@ -103,6 +103,7 @@ FlameBurst:
         pop {r4-r7,lr} 
 
         mov r0,#1
+        mov r1,#1
         bl EndAction
         
         b MoveJumpAddress

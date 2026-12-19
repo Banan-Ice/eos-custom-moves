@@ -143,6 +143,7 @@ Absorb:
 
 	@@end_move:
         mov r0,#1
+		mov r1,#1
 		bl EndAction
 
 		b MoveJumpAddress

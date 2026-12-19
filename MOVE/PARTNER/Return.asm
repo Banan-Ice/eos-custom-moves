@@ -3,7 +3,7 @@
 ; ---
 ; [Bonus Action]
 ; Retraces the tiles occupied during the last 4 movements.
-; If a Pokémon occupies one of these tiles, attempts to splash it away.
+; If a Pokémon occupies one of these tiles, attempts to move it away.
 ; Fully restores Movement's PP if at least one movement is performed.
 ; ---
 ; Target : User
@@ -20,7 +20,6 @@
 .definelabel MoveStartAddress, 0x02330B74
 .definelabel MoveJumpAddress, 0x0233310C
 
-
 .create "./code_out.bin", 0x02330B74
         .org MoveStartAddress
         .area MaxSize
@@ -31,48 +30,56 @@
 
 Return:
 
-        push {r4-r8,lr}
-        sub sp,sp,#0x18
+        push {r4-r7,lr}
+        sub sp,sp,#0xDC   
 
-        mov r10,#0
         mov r6,#0                   ; Number of successful blinks
 
-        ; Cache historical positions.
-        ldr r4,[r9,#0xB4]
+        ; Cache the last 4 positions as packed X/Y words.
+        mov r0,r9                   ; User entity
+        bl GetPreviousPos           ; r0-r3 = positions -1 through -4
+        stmia sp,{r0-r3}            ; [sp+0x00..0x0F] = 4 positions
 
-        ldrsh r0,[r4,#0x6A]         ; -1 X
-        strh r0,[sp,#0x00]
-        ldrsh r0,[r4,#0x6C]         ; -1 Y
-        strh r0,[sp,#0x02]
+        ; Slide the camera at historic -4.
+        add r0,sp,#0xC              ; Destination position -4
+        mov r1,r9                   ; Source entity (user)
+        add r2,sp,#0x20             ; Temporary 0xB8-byte entity buffer
+        mov r3,#16                  ; Slide duration
+        bl PointCameraToPos
+        str r0,[sp,#0x10]           ; Save original camera target
 
-        ldrsh r0,[r4,#0x6E]         ; -2 X
-        strh r0,[sp,#0x04]
-        ldrsh r0,[r4,#0x70]         ; -2 Y
-        strh r0,[sp,#0x06]
+        ; Highlight the four historical positions.
+        mov r0,sp                   ; Four packed positions
+        ldr r1,=return_preview_colors
+        mov r2,#4
+        bl HighlightTiles
 
-        ldrsh r0,[r4,#0x72]         ; -3 X
-        strh r0,[sp,#0x08]
-        ldrsh r0,[r4,#0x74]         ; -3 Y
-        strh r0,[sp,#0x0A]
+        ; Ask the player whether to perform the Return movement.
+        ldr r0,=return_question_table
+        ldr r1,=return_menu_tables
+        mov r2,#3                   ; Question text speed
+        bl ShowChoiceMenu
+        mov r4,r0                   ; 1 = Yes, 2 = No, 0 = Cancel
 
-        ldrsh r0,[r4,#0x76]         ; -4 X
-        strh r0,[sp,#0x0C]
-        ldrsh r0,[r4,#0x78]         ; -4 Y
-        strh r0,[sp,#0x0E]
+        ; Hide highlights, then restore the camera target.
+        bl HideTile
+        ldr r0,[sp,#0x10]           ; Original camera target
+        mov r1,#16                  ; Return slide duration
+        bl RestoreCameraTarget
+        mov r0,#6
+        bl WaitFrame
 
-        ; Save initial facing direction
-        ldrb r0,[r4,#0x4C]
-        str r0,[sp,#0x10]
+        cmp r4,#1
+        bne @@end_move              ; No / Cancel: do nothing
 
     @@start_return:
-        mov r5,#0              ; History index 0..3
-
+        mov r5,#0                   ; History index 0..3
     @@next_position:
         cmp r5,#4
         bge @@finish_return
 
         ; Skip positions identical to the user's CURRENT logical tile.
-        add r7,sp,r5,lsl #2        ; Destination position pointer
+        add r7,sp,r5,lsl #2         ; Destination position pointer
         ldr r0,[r9,#0x4]
         ldr r1,[r7]
         cmp r0,r1
@@ -95,9 +102,9 @@ Return:
         b @@next_position
 
     @@finish_return:
-        ; Return must have performed at least one blink
+        ; Only restore Movement's PP if at least one blink succeeded.
         cmp r6,#0
-        beq @@cancel_move
+        beq @@end_move
 
         ; Fully restore Movement PP if the user knows it
         mov r0,r9
@@ -106,32 +113,30 @@ Return:
         mov r3,#99          ; restore all PP
         bl RestoreMovePPById
 
-        mov r10,#1
-        b @@end_move
-
-    @@cancel_move:
-        cmp r6,#0
-        bne @@cancel_after_movement
-        mov r0,r9
-        ldr r1,[sp,#0x10]
-        bl MakeMonsterIdleInDirectionIfValid
-
-    @@cancel_after_movement:
-        mov r10,#0
-
     @@end_move:
-        add sp,sp,#0x18
-        pop {r4-r8,lr}
+        ; Preserve Return's PP if the menu was refused (No) or cancelled (B).
+        cmp r4,#1
+        moveq r1,#0
+        movne r1,#1
 
-        mov r0,#0
-        bl EndAction
+        add sp,sp,#0xDC
+        pop {r4-r7,lr}          ; r1 is not affected by this pop
+
+        mov r0,#0              ; Bonus action, even after cancellation
+        bl EndAction           ; r1 = PP preservation flag
 
         b MoveJumpAddress
+
+.pool 
 
 ;-----------------------------------------------------------------;
 ;                           FUNCTIONS                             ;
 ;-----------------------------------------------------------------;
 
+.include "lib/GetPreviousPos.asm"
+.include "lib/HighlightTiles.asm"
+.include "lib/PointCameraToPos.asm"
+.include "lib/ShowChoiceMenu.asm"
 .include "lib/GetAlignedTileAndEntity.asm"
 .include "lib/GetPositionAdjacentTile.asm"
 .include "lib/GetEntityDirection.asm"
@@ -163,6 +168,43 @@ Return:
 .include "lib/DealTargetFractionHPWithMessage.asm"
 .include "lib/EndAction.asm"
 .include "lib/RestoreMovePPById.asm"
+.include "lib/WaitFrame.asm"
+
+;-----------------------------------------------------------------;
+;                          CHOICE MENU                             ;
+;-----------------------------------------------------------------;
+
+.align 4
+return_question_table:
+        .word return_question_en, return_question_fr
+return_menu_tables:
+        .word return_menu_en, return_menu_fr
+
+return_menu_en:
+        .word return_yes_en, 1
+        .word return_no_en, 2
+        .word 0, 0
+return_menu_fr:
+        .word return_yes_fr, 1
+        .word return_no_fr, 2
+        .word 0, 0
+
+return_question_en:
+        .asciiz "Return to the highlighted tile?"
+return_question_fr:
+        .asciiz "Retourner sur la case indiquee ?"
+return_yes_en:
+        .asciiz "Yes"
+return_no_en:
+        .asciiz "No"
+return_yes_fr:
+        .asciiz "Oui"
+return_no_fr:
+        .asciiz "Non"
+
+.align 4
+return_preview_colors:
+        .byte 0,0,0,1
 
 .pool
 .endarea

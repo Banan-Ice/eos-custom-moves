@@ -66,8 +66,12 @@ Leer:
 		mov r1, #62
 		bl PlayEffectAnimationEntityStandard
 
-		mov r0,r4
-		mov r1,#4                   ; Rotate by 4 x 45 degrees (180 degrees)
+		; Turn the target 180 degrees using an absolute direction.
+		ldr r0,[r4,#0xB4]          ; Target monster info
+		ldrb r1,[r0,#0x4C]        ; Current facing direction
+		add r1,r1,#4              ; Opposite direction
+		and r1,r1,#7              ; Wrap to 0..7
+		mov r0,r4                 ; Target entity
 		bl TurnMonsterAround
 
 		; Log a localized message with the target's name.

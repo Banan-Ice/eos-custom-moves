@@ -67,11 +67,11 @@ Leer:
 		bl PlayEffectAnimationEntityStandard
 
 		; Turn the target 180 degrees using an absolute direction.
-		ldr r0,[r4,#0xB4]          ; Target monster info
-		ldrb r1,[r0,#0x4C]        ; Current facing direction
-		add r1,r1,#4              ; Opposite direction
-		and r1,r1,#7              ; Wrap to 0..7
-		mov r0,r4                 ; Target entity
+		ldr r0,[r4,#0xB4]           ; Target monster info
+		ldrb r1,[r0,#0x4C]          ; Current facing direction
+		add r1,r1,#4                ; Opposite direction
+		and r1,r1,#7                ; Wrap to 0..7
+		mov r0,r4                   ; Target entity
 		bl TurnMonsterAround
 
 		; Log a localized message with the target's name.
@@ -92,11 +92,11 @@ Leer:
 ;                           FUNCTIONS                             ;
 ;-----------------------------------------------------------------;
 		
+.include "lib/ModifyDefensiveStat.asm"
 .include "lib/GetAttackPosition.asm"
 .include "lib/TurnMonsterAround.asm"
-.include "lib/EndAction.asm"
 .include "lib/SendMessageCustom.asm"
-.include "lib/ModifyDefensiveStat.asm"
+.include "lib/EndAction.asm"
 
 .pool
 		

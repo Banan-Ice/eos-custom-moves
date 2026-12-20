@@ -179,17 +179,17 @@ Animation_CreateReviverSeed_SealMove:
 	@@end:
 		pop {r4,pc}
 
-.include "lib/CreateItemInBag.asm"
-.include "lib/SendMessageCustom.asm"
-.include "lib/EndAction.asm"
 .include "lib/IsTargetAlly.asm"
-.include "lib/GetAttackPosition.asm"
 .include "lib/IsEntityAlive.asm"
+.include "lib/SendMessageCustom.asm"
+.include "lib/TryThawFireMove.asm"
+.include "lib/GetAttackPosition.asm"
+.include "lib/HandleAttackPosition.asm"
 .include "lib/DealMoveDamage.asm"
 .include "lib/DealMoveFixedDamage.asm"
+.include "lib/EndAction.asm"
+.include "lib/CreateItemInBag.asm"
 .include "lib/SealUniqueAction.asm"
-.include "lib/TryThawFireMove.asm"
-.include "lib/handleattackposition.asm"
 
 .pool
 

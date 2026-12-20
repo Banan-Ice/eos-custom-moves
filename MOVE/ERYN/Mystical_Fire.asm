@@ -67,17 +67,16 @@ MysticalFire:
 ;                           FUNCTIONS                             ;
 ;-----------------------------------------------------------------;
 
-.include "lib/GetAttackPosition.asm"
-.include "lib/SendMessageCustom.asm"
+.include "lib/IsTargetAlly.asm"
 .include "lib/IsEntityAlive.asm"
+.include "lib/SendMessageCustom.asm"
 .include "lib/TryThawFireMove.asm"
+.include "lib/GetAttackPosition.asm"
 .include "lib/HandleAttackPosition.asm"
 .include "lib/DealMoveDamage.asm"
-.include "lib/EndAction.asm"
-.include "lib/IsTargetAlly.asm"
-.include "lib/HealTargetFractionMaxHP.asm"
 .include "lib/CalculateMoveHealing.asm"
 .include "lib/HealMoveDamage.asm"
+.include "lib/EndAction.asm"
 
 .pool
 .endarea

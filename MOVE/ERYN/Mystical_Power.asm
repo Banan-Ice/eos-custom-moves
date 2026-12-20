@@ -74,14 +74,14 @@ MysticalPower:
 ;                           FUNCTIONS                             ;
 ;-----------------------------------------------------------------;
 
-.include "lib/EndAction.asm"
 .include "lib/IsTargetAlly.asm"
 .include "lib/IsEntityAlive.asm"
-.include "lib/GetAttackPosition.asm"
 .include "lib/SendMessageCustom.asm"
-.include "lib/HandleAttackPosition.asm"
 .include "lib/TryThawFireMove.asm"
+.include "lib/GetAttackPosition.asm"
+.include "lib/HandleAttackPosition.asm"
 .include "lib/DealMoveDamage.asm"
+.include "lib/EndAction.asm"
 
 .pool
 .endarea

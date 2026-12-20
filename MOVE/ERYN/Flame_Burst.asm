@@ -112,17 +112,17 @@ FlameBurst:
 ;                           FUNCTIONS                             ;
 ;-----------------------------------------------------------------;
 
-.include "lib/IsEntityAlive.asm"
-.include "lib/GetAttackPosition.asm"
-.include "lib/SendMessageCustom.asm"
-.include "lib/HandleAttackPosition.asm"
-.include "lib/TryThawFireMove.asm"
-.include "lib/DealMoveDamage.asm"
-.include "lib/CalculateMoveHealing.asm"
-.include "lib/HealMoveDamage.asm"
-.include "lib/IsTargetAlly.asm"
 .include "lib/GetAlignedTileAndEntity.asm"
 .include "lib/FindNextAdjacentEntity.asm"
+.include "lib/IsTargetAlly.asm"
+.include "lib/SendMessageCustom.asm"
+.include "lib/TryThawFireMove.asm"
+.include "lib/CalculateMoveHealing.asm"
+.include "lib/HealMoveDamage.asm"
+.include "lib/IsEntityAlive.asm"
+.include "lib/GetAttackPosition.asm"
+.include "lib/HandleAttackPosition.asm"
+.include "lib/DealMoveDamage.asm"
 .include "lib/EndAction.asm"
 
 .pool

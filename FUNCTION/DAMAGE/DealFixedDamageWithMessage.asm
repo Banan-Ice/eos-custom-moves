@@ -1,35 +1,27 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef ResetDamageData
-        .definelabel ResetDamageData, 0x22F77D0
-    .endif
-    .ifndef CreateTemporaryEntity
-        .definelabel CreateTemporaryEntity, 0x22E2DB0
-    .endif
-    .ifndef ApplyDamageAndEffects
-        .definelabel ApplyDamageAndEffects, 0x2309068
-    .endif
-    .ifndef SetPreprocessorArgsStringToName
-        .definelabel SetPreprocessorArgsStringToName, 0x02300E38
-    .endif
-    .ifndef GetLanguageType
-        .definelabel GetLanguageType, 0x02020688
-    .endif
-    .ifndef LogMessage
-        .definelabel LogMessage, 0x234C108
-    .endif
-    .ifndef SetMessageLogGroupStartFlag
-        .definelabel SetMessageLogGroupStartFlag, 0x234BC24
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/DealFixedDamageWithMessage.asm"
-
+.ifndef ResetDamageData
+    .definelabel ResetDamageData, 0x22F77D0
+.endif
+.ifndef CreateTemporaryEntity
+    .definelabel CreateTemporaryEntity, 0x22E2DB0
+.endif
+.ifndef ApplyDamageAndEffects
+    .definelabel ApplyDamageAndEffects, 0x2309068
+.endif
+.ifndef SetPreprocessorArgsStringToName
+    .definelabel SetPreprocessorArgsStringToName, 0x02300E38
+.endif
+.ifndef GetLanguageType
+    .definelabel GetLanguageType, 0x02020688
+.endif
+.ifndef LogMessage
+    .definelabel LogMessage, 0x234C108
+.endif
+.ifndef SetMessageLogGroupStartFlag
+    .definelabel SetMessageLogGroupStartFlag, 0x234BC24
+.endif
 
 DealFixedDamageWithMessage:
     ; ------------------------------------------------------------------------------

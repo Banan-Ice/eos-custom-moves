@@ -1,21 +1,12 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef PlayEffectAnimationEntityStandard
-        .definelabel PlayEffectAnimationEntityStandard, 0x22E4C98
-    .endif
-    .ifndef EndInvisibleClassStatus
-        .definelabel EndInvisibleClassStatus, 0x230742C
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/GetAttackPosition.asm"
-    ; .include "lib/SendMessageCustom.asm"
-    ; .include "lib/HandleAttackPosition.asm"
+.ifndef PlayEffectAnimationEntityStandard
+    .definelabel PlayEffectAnimationEntityStandard, 0x22E4C98
+.endif
+.ifndef EndInvisibleClassStatus
+    .definelabel EndInvisibleClassStatus, 0x230742C
+.endif
 
 HandleAttackPosition:
     ;-----------------------------------------------------------------
@@ -98,9 +89,9 @@ HandleAttackPosition:
 
 .pool
 
-;-----------------------------------------------------------------
-; STRINGS
-;-----------------------------------------------------------------
+;-----------------------------------------------------------------;
+;                            STRING                               ;
+;-----------------------------------------------------------------;
 
 .align 4
 move_damage_front_attacker_table:

@@ -1,23 +1,15 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef InitStandardItem
-        .definelabel InitStandardItem, 0x0200CFE0
-    .endif
-    .ifndef AddItemToBagNoHeld
-        .definelabel AddItemToBagNoHeld, 0x0200F91C
-    .endif
-    .ifndef PrepareItemForPrinting
-        .definelabel PrepareItemForPrinting, 0x02345728
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/SendMessageCustom.asm"
-    ; .include "lib/AddItemDirectlyToBag.asm"
+.ifndef InitStandardItem
+    .definelabel InitStandardItem, 0x0200CFE0
+.endif
+.ifndef AddItemToBagNoHeld
+    .definelabel AddItemToBagNoHeld, 0x0200F91C
+.endif
+.ifndef PrepareItemForPrinting
+    .definelabel PrepareItemForPrinting, 0x02345728
+.endif
 
 CreateItemInBag:
     ;-----------------------------------------------------------------
@@ -86,9 +78,9 @@ CreateItemInBag:
 
 .pool
 
-;-----------------------------------------------------------------
-; STRINGS
-;-----------------------------------------------------------------
+;-----------------------------------------------------------------;
+;                            STRING                               ;
+;-----------------------------------------------------------------;
 
 .align 4
 item_harvest_table:

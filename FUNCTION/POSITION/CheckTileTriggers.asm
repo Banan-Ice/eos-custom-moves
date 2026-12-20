@@ -1,12 +1,12 @@
-
+;-----------------------------------------------------------------
+; NATIVE DEPENDENCIES (EU)
+;-----------------------------------------------------------------
 .ifndef CheckNonLeaderTile
     .definelabel CheckNonLeaderTile, 0x23060C0
 .endif
-
 .ifndef CheckLeaderTile
     .definelabel CheckLeaderTile, 0x22F3FEC
 .endif
-
 .ifndef GetLeader
     .definelabel GetLeader, 0x22E9F30
 .endif

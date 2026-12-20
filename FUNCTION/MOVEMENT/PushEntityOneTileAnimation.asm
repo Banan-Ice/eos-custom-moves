@@ -1,3 +1,6 @@
+;-----------------------------------------------------------------
+; NATIVE DEPENDENCIES (EU)
+;-----------------------------------------------------------------
 .ifndef ChangeMonsterAnimation
     .definelabel ChangeMonsterAnimation, 0x23053D4
 .endif

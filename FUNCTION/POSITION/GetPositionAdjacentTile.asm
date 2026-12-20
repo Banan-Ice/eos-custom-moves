@@ -1,9 +1,3 @@
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/GetPositionAdjacentTile.asm"
-
 GetPositionAdjacentTile:
     ;-------------------------------------------------------------
     ; Calculates an adjacent tile from a position and a direction.

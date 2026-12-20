@@ -8,15 +8,6 @@
     .definelabel PlayEffectAnimationEntityStandard, 0x22E4C98
 .endif
 
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-; .include "lib/GetAlignedTileAndEntity.asm"
-; .include "lib/CanForceMoveToTile.asm"
-; .include "lib/MoveForwardOneTileAnimation.asm"
-; .include "lib/MoveForwardOneTile.asm"
-; (And MoveForwardOneTile's own dependencies.)
-
 SplashEntityOneTile:
     ;-----------------------------------------------------------------
     ; Find the first traversable and unoccupied adjacent tile around the

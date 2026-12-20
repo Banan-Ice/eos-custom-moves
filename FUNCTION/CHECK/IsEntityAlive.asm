@@ -1,9 +1,3 @@
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ;.include "lib/IsEntityAlive.asm"
-
 IsEntityAlive:
     ;-----------------------------------------------------------------
     ; Returns whether an entity has strictly positive current HP.

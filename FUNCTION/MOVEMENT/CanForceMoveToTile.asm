@@ -5,13 +5,6 @@
     .definelabel CannotStandOnTileNoMonsterCheck, 0x2300384
 .endif
 
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-; .include "lib/GetTileTerrainInfo.asm"
-; .include "lib/IsEdgeCutting.asm"
-; .include "lib/CanForceMoveToTile.asm"
-
 CanForceMoveToTile:
     ;-----------------------------------------------------------------
     ; Checks terrain compatibility, optionally checking occupancy.

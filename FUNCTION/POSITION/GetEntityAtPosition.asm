@@ -1,10 +1,9 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef GetTileSafe
-        .definelabel GetTileSafe, 0x2336D34
-    .endif
+.ifndef GetTileSafe
+    .definelabel GetTileSafe, 0x2336D34
+.endif
 
 GetEntityAtPosition:
     ;-----------------------------------------------------------------

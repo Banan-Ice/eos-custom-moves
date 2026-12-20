@@ -1,21 +1,12 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef GetMoveCategory
-        .definelabel GetMoveCategory, 0x2015270
-    .endif
-    .ifndef TryIncreaseHp
-        .definelabel TryIncreaseHp, 0x2315D44
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/CalculateMoveHealing.asm"
-    ; .include "lib/SendMessageCustom.asm"
-    ; .include "lib/TryThawFireMove.asm"
+.ifndef GetMoveCategory
+    .definelabel GetMoveCategory, 0x2015270
+.endif
+.ifndef TryIncreaseHp
+    .definelabel TryIncreaseHp, 0x2315D44
+.endif
 
 HealMoveDamage:
     ;-----------------------------------------------------------------
@@ -94,9 +85,9 @@ HealMoveDamage:
 
 .pool
 
-;-----------------------------------------------------------------
-; STRINGS
-;-----------------------------------------------------------------
+;-----------------------------------------------------------------;
+;                            STRING                               ;
+;-----------------------------------------------------------------;
 
 .align 4
 critical_heal_table:

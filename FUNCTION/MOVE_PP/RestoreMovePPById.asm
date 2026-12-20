@@ -1,14 +1,13 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES
 ;-----------------------------------------------------------------
+.ifndef FindMoveOnMonster
+    .definelabel FindMoveOnMonster, 0x22FC3DC
+.endif
 
-    .ifndef FindMoveOnMonster
-        .definelabel FindMoveOnMonster, 0x22FC3DC
-    .endif
-
-    .ifndef RestoreOneMovePP
-        .definelabel RestoreOneMovePP, 0x23187B8
-    .endif
+.ifndef RestoreOneMovePP
+    .definelabel RestoreOneMovePP, 0x23187B8
+.endif
 
 RestoreMovePPById:
     ;-----------------------------------------------------------------

@@ -1,10 +1,9 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef GetTileAtEntity
-        .definelabel GetTileAtEntity, 0x22E1F68
-    .endif
+.ifndef GetTileAtEntity
+    .definelabel GetTileAtEntity, 0x22E1F68
+.endif
 
 GetTileObjectAtEntity:
     ;-----------------------------------------------------------------

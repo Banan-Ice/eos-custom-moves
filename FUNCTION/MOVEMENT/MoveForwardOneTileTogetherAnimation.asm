@@ -1,25 +1,18 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef DIRECTIONS_XY
-        .definelabel DIRECTIONS_XY, 0x2352328
-    .endif
-    .ifndef ChangeMonsterAnimation
-        .definelabel ChangeMonsterAnimation, 0x23053D4
-    .endif
-    .ifndef IncrementEntityPixelPosXY
-        .definelabel IncrementEntityPixelPosXY, 0x22E23D0
-    .endif
-    .ifndef AdvanceFrame
-        .definelabel AdvanceFrame, 0x22EA990
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/AnimateWalkOneTileTogether.asm"
+.ifndef DIRECTIONS_XY
+    .definelabel DIRECTIONS_XY, 0x2352328
+.endif
+.ifndef ChangeMonsterAnimation
+    .definelabel ChangeMonsterAnimation, 0x23053D4
+.endif
+.ifndef IncrementEntityPixelPosXY
+    .definelabel IncrementEntityPixelPosXY, 0x22E23D0
+.endif
+.ifndef AdvanceFrame
+    .definelabel AdvanceFrame, 0x22EA990
+.endif
 
 MoveForwardOneTileTogetherAnimation:
     ;-----------------------------------------------------------------

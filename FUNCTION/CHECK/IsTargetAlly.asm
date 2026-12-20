@@ -1,4 +1,3 @@
-
 IsTargetAlly:
     ;-----------------------------------------------------------------
     ; Checks whether the user and target belong to the same side

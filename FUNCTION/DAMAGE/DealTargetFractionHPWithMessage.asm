@@ -1,12 +1,4 @@
 
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/DealFixedDamageWithMessage.asm"
-    ; .include "lib/DealTargetFractionHPWithMessage.asm"
-
-
 DealTargetFractionHPWithMessage:
     ;-----------------------------------------------------------------
     ; Deals a fraction of the target's current or maximum HP as fixed

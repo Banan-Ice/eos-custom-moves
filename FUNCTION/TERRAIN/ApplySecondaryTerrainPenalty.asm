@@ -1,33 +1,9 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef EnsureCanStandCurrentTile
-        .definelabel EnsureCanStandCurrentTile, 0x2321B6C
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ;.include "lib/GetPositionAdjacentTile.asm"
-    ;.include "lib/GetCurrentSecondaryTerrainType.asm"
-    ;.include "lib/GetEntitySecondaryTerrainType.asm"
-    ;.include "lib/IsEntityAlive.asm"
-    ;.include "lib/IsEntityAirborne.asm"
-    ;.include "lib/IsEntityBurnt.asm"
-    ;.include "lib/CanForceMoveToTile.asm"
-    ;.include "lib/FindNearestSafeTileDirection.asm"
-    ;.include "lib/AnimateWalkOneTile.asm"
-    ;.include "lib/MoveForwardOneTile.asm"
-    ;.include "lib/CheckTileTriggers.asm"
-    ;.include "lib/TryTerrainSplash.asm"
-    ;.include "lib/DealTargetFractionHPWithMessage.asm"
-    ;.include "lib/DealFixedDamageWithMessage.asm"
-    ;.include "lib/WaterTilePenalty.asm"
-    ;.include "lib/LavaTilePenalty.asm"
-    ;.include "lib/ChasmTilePenalty.asm"
-    ;.include "lib/ApplySecondaryTerrainPenalty.asm"
+.ifndef EnsureCanStandCurrentTile
+    .definelabel EnsureCanStandCurrentTile, 0x2321B6C
+.endif
 
 ApplySecondaryTerrainPenalty:
     ; ------------------------------------------------------------------------------

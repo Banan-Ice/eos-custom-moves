@@ -1,13 +1,12 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef DUNGEON_PTR
-        .definelabel DUNGEON_PTR, 0x2354138
-    .endif
-    .ifndef SECONDARY_TERRAIN_TYPES
-        .definelabel SECONDARY_TERRAIN_TYPES, 0x20A206C
-    .endif
+.ifndef DUNGEON_PTR
+    .definelabel DUNGEON_PTR, 0x2354138
+.endif
+.ifndef SECONDARY_TERRAIN_TYPES
+    .definelabel SECONDARY_TERRAIN_TYPES, 0x20A206C
+.endif
 
 GetCurrentSecondaryTerrainType:
     ;-----------------------------------------------------------------

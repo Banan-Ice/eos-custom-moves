@@ -1,12 +1,3 @@
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES (include once in the parent move)
-;-----------------------------------------------------------------
-
-    ; .include "lib/GetTileTerrainInfo.asm"
-    ; .include "lib/CanForceMoveToTile.asm"
-    ; .include "lib/GetPositionAdjacentTile.asm"
-    ; .include "lib/FindNearestSafeTileDirection.asm"
-
 FindNearestSafeTileDirection:
     ;-----------------------------------------------------------------
     ; Finds the FIRST STEP toward a free NORMAL tile reachable

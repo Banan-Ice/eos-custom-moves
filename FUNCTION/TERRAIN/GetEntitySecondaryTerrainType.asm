@@ -1,16 +1,9 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef GetTileSafe
-        .definelabel GetTileSafe, 0x2336D34
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ;.include "lib/GetCurrentSecondaryTerrainType.asm"
+.ifndef GetTileSafe
+    .definelabel GetTileSafe, 0x2336D34
+.endif
 
 GetEntitySecondaryTerrainType:
     ;-----------------------------------------------------------------

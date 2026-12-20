@@ -1,38 +1,28 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef PlayEffectAnimationEntityStandard
-        .definelabel PlayEffectAnimationEntityStandard, 0x22E4C98
-    .endif
-    .ifndef SetMessageLogGroupStartFlag
-        .definelabel SetMessageLogGroupStartFlag, 0x234BC24
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/SendMessageCustom.asm"
-    ; .include "lib/DealFixedDamageWithMessage.asm"
-    ; .include "lib/DealCollisionDamage.asm"
+.ifndef PlayEffectAnimationEntityStandard
+    .definelabel PlayEffectAnimationEntityStandard, 0x22E4C98
+.endif
+.ifndef SetMessageLogGroupStartFlag
+    .definelabel SetMessageLogGroupStartFlag, 0x234BC24
+.endif
 
 ;-----------------------------------------------------------------
 ; LOCAL VARIABLES
 ;-----------------------------------------------------------------
-
-    .ifndef COLLISION_WALL
-        .definelabel COLLISION_WALL, 0
-    .endif
-    .ifndef COLLISION_MONSTER
-        .definelabel COLLISION_MONSTER, 1
-    .endif
-    .ifndef COLLISION_BLOCKER
-        .definelabel COLLISION_BLOCKER, 2
-    .endif
-    .ifndef DAMAGE_SOURCE_KNOCKED_FLYING
-        .definelabel DAMAGE_SOURCE_KNOCKED_FLYING, 600
-    .endif
+.ifndef COLLISION_WALL
+    .definelabel COLLISION_WALL, 0
+.endif
+.ifndef COLLISION_MONSTER
+    .definelabel COLLISION_MONSTER, 1
+.endif
+.ifndef COLLISION_BLOCKER
+    .definelabel COLLISION_BLOCKER, 2
+.endif
+.ifndef DAMAGE_SOURCE_KNOCKED_FLYING
+    .definelabel DAMAGE_SOURCE_KNOCKED_FLYING, 600
+.endif
 
 DealCollisionDamage:
     ;-----------------------------------------------------------------

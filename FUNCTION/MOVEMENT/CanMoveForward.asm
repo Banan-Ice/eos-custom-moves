@@ -1,11 +1,3 @@
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/GetAlignedTileAndEntity.asm"
-    ; .include "lib/CanForceMoveToTile.asm"
-    ; .include "lib/CanMoveForward.asm"
-
 CanMoveForward:
     ;-----------------------------------------------------------------
     ; Checks whether an entity can move one tile forward, including

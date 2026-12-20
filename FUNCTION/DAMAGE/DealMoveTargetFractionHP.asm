@@ -1,10 +1,3 @@
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCY
-;-----------------------------------------------------------------
-
-    ; .include "lib/DealMoveFixedDamage.asm"
-    ; .include "lib/DealMoveTargetFractionHP.asm"
-
 DealMoveTargetFractionHP:
     ;-----------------------------------------------------------------
     ; Deals a fraction of the target's current or maximum HP as 

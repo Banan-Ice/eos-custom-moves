@@ -1,28 +1,18 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef GetDirectionTowardsPosition
-        .definelabel GetDirectionTowardsPosition, 0x22E99D0
-    .endif
-    .ifndef MakeMonsterIdleInDirection
-        .definelabel MakeMonsterIdleInDirection, 0x2305528
-    .endif
-    .ifndef UpdateEntityPixelPos
-        .definelabel UpdateEntityPixelPos, 0x22E2380
-    .endif
-    .ifndef AreEntitiesAdjacent
-        .definelabel AreEntitiesAdjacent, 0x22FC084
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/SwapWithEntity.asm"
-    ; .include "lib/MoveForwardOneTileTogetherAnimation.asm"
-    ; .include "lib/ResolveEntityArrival.asm"
-    ; .include "lib/SwapWithAdjacentEntity.asm"
+.ifndef GetDirectionTowardsPosition
+    .definelabel GetDirectionTowardsPosition, 0x22E99D0
+.endif
+.ifndef MakeMonsterIdleInDirection
+    .definelabel MakeMonsterIdleInDirection, 0x2305528
+.endif
+.ifndef UpdateEntityPixelPos
+    .definelabel UpdateEntityPixelPos, 0x22E2380
+.endif
+.ifndef AreEntitiesAdjacent
+    .definelabel AreEntitiesAdjacent, 0x22FC084
+.endif
 
 SwapWithAdjacentEntity:
     ;-----------------------------------------------------------------

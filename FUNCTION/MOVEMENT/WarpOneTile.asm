@@ -5,15 +5,6 @@
     .definelabel PlayEffectAnimationPos, 0x22E418C
 .endif
 
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-; .include "lib/IsEntityImmobilized.asm"
-; .include "lib/CanForceMoveToTile.asm"
-; .include "lib/ResolveEntityArrival.asm"
-; .include "lib/SlideEntityToPos.asm"
-; .include "lib/SendMessageCustom.asm"
-
 WarpOneTile:
     ;-----------------------------------------------------------------
     ; Warps an entity to a specified free, valid tile.

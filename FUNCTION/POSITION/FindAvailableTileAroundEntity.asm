@@ -1,16 +1,9 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef CannotStandOnTileNoMonsterCheck
-        .definelabel CannotStandOnTileNoMonsterCheck, 0x2300384
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-    ; .include "lib/CanForceMoveToTile.asm"
-    ; .include "lib/GetAlignedTileAndEntity.asm"
+.ifndef CannotStandOnTileNoMonsterCheck
+    .definelabel CannotStandOnTileNoMonsterCheck, 0x2300384
+.endif
 
 FindAvailableTileAroundEntity:
     ;-----------------------------------------------------------------

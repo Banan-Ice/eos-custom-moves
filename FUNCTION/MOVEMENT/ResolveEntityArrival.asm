@@ -5,15 +5,6 @@
     .definelabel DUNGEON_PTR, 0x02354138
 .endif
 
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-;   .include "lib/GetTileTerrainInfo.asm"
-;   .include "lib/CheckTileTriggers.asm"
-;   .include "lib/ApplySecondaryTerrainPenalty.asm"
-;   .include "lib/PointCameraToPos.asm"
-;   .include "lib/WaitFrame.asm"
-
 ResolveEntityArrival:
     ;-----------------------------------------------------------------
     ; Resolve the effects of the entity's current tile after movement.

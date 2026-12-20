@@ -1,10 +1,9 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef TryIncreaseHp
-        .definelabel TryIncreaseHp, 0x2315D44
-    .endif
+.ifndef TryIncreaseHp
+    .definelabel TryIncreaseHp, 0x2315D44
+.endif
 
 HealTargetFractionMaxHP:
     ;-----------------------------------------------------------------

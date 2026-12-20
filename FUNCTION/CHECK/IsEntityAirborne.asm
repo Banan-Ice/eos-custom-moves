@@ -1,19 +1,18 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef MonsterIsType
-        .definelabel MonsterIsType, 0x230287C
-    .endif
-    .ifndef LevitateIsActive
-        .definelabel LevitateIsActive, 0x2302844
-    .endif
-    .ifndef IsFloating
-        .definelabel IsFloating, 0x23194AC
-    .endif
-    .ifndef TYPE_FLYING
-        .definelabel TYPE_FLYING, 10
-    .endif
+.ifndef MonsterIsType
+    .definelabel MonsterIsType, 0x230287C
+.endif
+.ifndef LevitateIsActive
+    .definelabel LevitateIsActive, 0x2302844
+.endif
+.ifndef IsFloating
+    .definelabel IsFloating, 0x23194AC
+.endif
+.ifndef TYPE_FLYING
+    .definelabel TYPE_FLYING, 10
+.endif
 
 IsEntityAirborne:
     ;-----------------------------------------------------------------

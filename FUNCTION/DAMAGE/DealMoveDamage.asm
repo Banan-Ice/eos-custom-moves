@@ -1,21 +1,9 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef DealDamage
-        .definelabel DealDamage, 0x2333560
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES (include once in the parent move)
-;-----------------------------------------------------------------
-
-    ; .include "lib/GetAttackPosition.asm"
-    ; .include "lib/SendMessageCustom.asm"
-    ; .include "lib/HandleAttackPosition.asm"
-    ; .include "lib/IsEntityAlive.asm"
-    ; .include "lib/TryThawFireMove.asm"
-    ; .include "lib/DealMoveDamage.asm"
+.ifndef DealDamage
+    .definelabel DealDamage, 0x2333560
+.endif
 
 DealMoveDamage:
     ;-----------------------------------------------------------------

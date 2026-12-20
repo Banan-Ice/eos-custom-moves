@@ -1,4 +1,3 @@
- 
 ReduceMovePP:
     ;-----------------------------------------------------------------
     ; Reduces the PP of one of the target's moves.

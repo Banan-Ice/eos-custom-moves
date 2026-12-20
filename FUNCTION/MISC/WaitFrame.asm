@@ -1,16 +1,9 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef AdvanceFrame
-        .definelabel AdvanceFrame, 0x22EA990
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ;.include "lib/WaitFrame.asm"
+.ifndef AdvanceFrame
+    .definelabel AdvanceFrame, 0x22EA990
+.endif
 
 WaitFrame:
     ;-----------------------------------------------------------------

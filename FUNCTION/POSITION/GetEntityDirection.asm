@@ -1,10 +1,3 @@
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/GetEntityDirection.asm"
-
 GetEntityDirection:
     ;-----------------------------------------------------------------
     ; Retrieves the facing direction of an entity.

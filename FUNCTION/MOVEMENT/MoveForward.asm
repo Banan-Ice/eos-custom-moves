@@ -1,13 +1,3 @@
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/CanMoveForward.asm"
-    ; .include "lib/MoveForwardOneTile.asm"
-    ; .include "lib/MoveForwardOneTileAnimation.asm"
-    ; .include "lib/DealCollisionDamage.asm"
-    ; .include "lib/MoveForward.asm"
-
 MoveForward:
     ;-----------------------------------------------------------------
     ; Moves an entity forward by up to N tiles.

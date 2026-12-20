@@ -11,17 +11,6 @@
     .definelabel MakeMonsterIdleInDirectionIfValid, 0x230542C
 .endif
 
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-; .include "lib/BlinkOneTileAnimation.asm"
-; .include "lib/GetEntityAtPosition.asm"
-; .include "lib/SplashEntityOneTile.asm"
-; .include "lib/IsEntityImmobilized.asm"
-; .include "lib/CanForceMoveToTile.asm"
-; .include "lib/ResolveEntityArrival.asm"
-; .include "lib/SendMessageCustom.asm"
-
 BlinkOneTile:
     ;-----------------------------------------------------------------
     ; Blinks an entity one logical step in its recorded path.
@@ -174,7 +163,7 @@ BlinkOneTile:
 .pool
 
 ;-----------------------------------------------------------------;
-;                           MESSAGES                              ;
+;                            STRING                               ;
 ;-----------------------------------------------------------------;
 
 .align 4

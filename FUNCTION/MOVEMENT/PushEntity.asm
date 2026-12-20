@@ -1,49 +1,12 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef GetTileSafe
-        .definelabel GetTileSafe, 0x2336D34
-    .endif
-    .ifndef GetDirectionTowardsPosition
-        .definelabel GetDirectionTowardsPosition, 0x22E99D0
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ;.include "lib/SendMessageCustom.asm"
-    ;.include "lib/IsEntityAlive.asm"
-    ;.include "lib/IsEntityAirborne.asm"
-    ;.include "lib/IsEntityBurnt.asm"
-    ;.include "lib/IsEntityImmobilized.asm"
-    ;.include "lib/GetAlignedTileAndEntity.asm"
-    ;.include "lib/GetPositionAdjacentTile.asm"
-    ;.include "lib/GetEntityAtPosition.asm"
-    ;.include "lib/GetEntityDirection.asm"
-    ;.include "lib/GetTileTerrainInfo.asm"
-    ;.include "lib/GetCurrentSecondaryTerrainType.asm"
-    ;.include "lib/GetEntitySecondaryTerrainType.asm"
-    ;.include "lib/CanForceMoveToTile.asm"
-    ;.include "lib/FindNearestSafeTileDirection.asm"
-    ;.include "lib/MoveForwardOneTileAnimation.asm"
-    ;.include "lib/MoveForwardOneTile.asm"
-    ;.include "lib/PushEntityOneTileAnimation.asm"
-    ;.include "lib/AnimatePushCollision.asm"
-    ;.include "lib/WaitFrame.asm"
-    ;.include "lib/TryTerrainSplash.asm"
-    ;.include "lib/DealFixedDamageWithMessage.asm"
-    ;.include "lib/DealTargetFractionHPWithMessage.asm"
-    ;.include "lib/DealCollisionDamage.asm"
-    ;.include "lib/WaterTilePenalty.asm"
-    ;.include "lib/LavaTilePenalty.asm"
-    ;.include "lib/ChasmTilePenalty.asm"
-    ;.include "lib/ApplySecondaryTerrainPenalty.asm"
-    ;.include "lib/CheckTileTriggers.asm"
-    ;.include "lib/ResolveEntityArrival.asm"
-    ;.include "lib/PushEntity.asm"
-    ;.include "lib/PointCameraToPos.asm" 
+.ifndef GetTileSafe
+    .definelabel GetTileSafe, 0x2336D34
+.endif
+.ifndef GetDirectionTowardsPosition
+    .definelabel GetDirectionTowardsPosition, 0x22E99D0
+.endif
 
 PushEntity:
     ;-----------------------------------------------------------------
@@ -239,9 +202,9 @@ PushEntity:
 
 .pool
 
-;-----------------------------------------------------------------
-; STRINGS
-;-----------------------------------------------------------------
+;-----------------------------------------------------------------;
+;                            STRING                               ;
+;-----------------------------------------------------------------;
 
 .align 4
 push_message_table:

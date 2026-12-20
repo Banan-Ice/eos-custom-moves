@@ -1,17 +1,9 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef MonsterHasImmobilizingStatus
-        .definelabel MonsterHasImmobilizingStatus, 0x2300F2C
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/SendMessageCustom.asm"
-    ; .include "lib/IsEntityImmobilized.asm"
+.ifndef MonsterHasImmobilizingStatus
+    .definelabel MonsterHasImmobilizingStatus, 0x2300F2C
+.endif
 
 IsEntityImmobilized:
     ;-------------------------------------------------------------

@@ -1,57 +1,57 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-    .ifndef GetMoveBasePower
-        .definelabel GetMoveBasePower, 0x2013A74
-    .endif
-    .ifndef GetMoveCritChance
-        .definelabel GetMoveCritChance, 0x2013BB8
-    .endif
-    .ifndef DungeonRandInt
-        .definelabel DungeonRandInt, 0x22EB448
-    .endif
-    .ifndef MultiplyByFixedPoint
-        .definelabel MultiplyByFixedPoint, 0x2001A54
-    .endif
-    .ifndef IntToFixedPoint64
-        .definelabel IntToFixedPoint64, 0x2001C80
-    .endif
-    .ifndef FixedPoint32To64
-        .definelabel FixedPoint32To64, 0x2001CD4
-    .endif
-    .ifndef FixedPoint64ToInt
-        .definelabel FixedPoint64ToInt, 0x2001CB0
-    .endif
-    .ifndef MultiplyFixedPoint64
-        .definelabel MultiplyFixedPoint64, 0x2001DF4
-    .endif
-    .ifndef DivideFixedPoint64
-        .definelabel DivideFixedPoint64, 0x2001EC8
-    .endif
-    .ifndef AddFixedPoint64
-        .definelabel AddFixedPoint64, 0x20021C8
-    .endif
-    .ifndef AbilityIsActiveVeneer
-        .definelabel AbilityIsActiveVeneer, 0x23027A4
-    .endif
-    .ifndef IqSkillIsEnabled
-        .definelabel IqSkillIsEnabled, 0x23029AC
-    .endif
-    .ifndef NearbyAllyIqSkillIsEnabled
-        .definelabel NearbyAllyIqSkillIsEnabled, 0x2338E58
-    .endif
-    .ifndef MonsterHasNegativeStatus
-        .definelabel MonsterHasNegativeStatus, 0x2301060
-    .endif
-    .ifndef GetApparentWeather
-        .definelabel GetApparentWeather, 0x2335748
-    .endif
-    .ifndef GetMoveTypeForMonster
-        .definelabel GetMoveTypeForMonster, 0x2302CA8
-    .endif
-    .ifndef ClampedLn
-        .definelabel ClampedLn, 0x20021F4
-    .endif
+.ifndef GetMoveBasePower
+    .definelabel GetMoveBasePower, 0x2013A74
+.endif
+.ifndef GetMoveCritChance
+    .definelabel GetMoveCritChance, 0x2013BB8
+.endif
+.ifndef DungeonRandInt
+    .definelabel DungeonRandInt, 0x22EB448
+.endif
+.ifndef MultiplyByFixedPoint
+    .definelabel MultiplyByFixedPoint, 0x2001A54
+.endif
+.ifndef IntToFixedPoint64
+    .definelabel IntToFixedPoint64, 0x2001C80
+.endif
+.ifndef FixedPoint32To64
+    .definelabel FixedPoint32To64, 0x2001CD4
+.endif
+.ifndef FixedPoint64ToInt
+    .definelabel FixedPoint64ToInt, 0x2001CB0
+.endif
+.ifndef MultiplyFixedPoint64
+    .definelabel MultiplyFixedPoint64, 0x2001DF4
+.endif
+.ifndef DivideFixedPoint64
+    .definelabel DivideFixedPoint64, 0x2001EC8
+.endif
+.ifndef AddFixedPoint64
+    .definelabel AddFixedPoint64, 0x20021C8
+.endif
+.ifndef AbilityIsActiveVeneer
+    .definelabel AbilityIsActiveVeneer, 0x23027A4
+.endif
+.ifndef IqSkillIsEnabled
+    .definelabel IqSkillIsEnabled, 0x23029AC
+.endif
+.ifndef NearbyAllyIqSkillIsEnabled
+    .definelabel NearbyAllyIqSkillIsEnabled, 0x2338E58
+.endif
+.ifndef MonsterHasNegativeStatus
+    .definelabel MonsterHasNegativeStatus, 0x2301060
+.endif
+.ifndef GetApparentWeather
+    .definelabel GetApparentWeather, 0x2335748
+.endif
+.ifndef GetMoveTypeForMonster
+    .definelabel GetMoveTypeForMonster, 0x2302CA8
+.endif
+.ifndef ClampedLn
+    .definelabel ClampedLn, 0x20021F4
+.endif
 
 CalculateMoveHealing:
     ;-----------------------------------------------------------------

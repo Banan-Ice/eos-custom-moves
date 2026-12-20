@@ -1,8 +1,3 @@
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-; .include "lib/GetAlignedTileAndEntity.asm"
-
 FindNextAdjacentEntity:
     ;-----------------------------------------------------------------
     ; Finds the first adjacent monster, searching from the center

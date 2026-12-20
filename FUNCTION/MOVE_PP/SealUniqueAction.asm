@@ -1,21 +1,13 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
+.ifndef GetMoveName
+    .definelabel GetMoveName, 0x20134FC
+.endif
 
-    .ifndef GetMoveName
-        .definelabel GetMoveName, 0x20134FC
-    .endif
-
-    .ifndef SetMessageLogPreprocessorArgsString
-        .definelabel SetMessageLogPreprocessorArgsString, 0x234BCB4
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/SendMessageCustom.asm"
-    ; .include "lib/SealUniqueAction.asm"
+.ifndef SetMessageLogPreprocessorArgsString
+    .definelabel SetMessageLogPreprocessorArgsString, 0x234BCB4
+.endif
 
 SealUniqueAction:
     ;-----------------------------------------------------------------
@@ -67,9 +59,9 @@ SealUniqueAction:
 
 .pool
 
-;-----------------------------------------------------------------
-; STRINGS
-;-----------------------------------------------------------------
+;-----------------------------------------------------------------;
+;                            STRING                               ;
+;-----------------------------------------------------------------;
 
 .align 4
 move_sealed_table:

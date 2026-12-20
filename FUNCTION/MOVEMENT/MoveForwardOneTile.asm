@@ -1,24 +1,12 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef MoveMonsterToPos
-        .definelabel MoveMonsterToPos, 0x22F8FFC
-    .endif
-
-    .ifndef UpdateEntityPixelPos
-        .definelabel UpdateEntityPixelPos, 0x22E2380
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/IsEntityImmobilized.asm"
-    ; .include "lib/GetAlignedTileAndEntity.asm"
-    ; .include "lib/MoveForwardOneTileAnimation.asm"
-    ; .include "lib/ResolveEntityArrival.asm"
-    ; .include "lib/MoveForwardOneTile.asm"
+.ifndef MoveMonsterToPos
+    .definelabel MoveMonsterToPos, 0x22F8FFC
+.endif
+.ifndef UpdateEntityPixelPos
+    .definelabel UpdateEntityPixelPos, 0x22E2380
+.endif
 
 MoveForwardOneTile:
     ;-----------------------------------------------------------------

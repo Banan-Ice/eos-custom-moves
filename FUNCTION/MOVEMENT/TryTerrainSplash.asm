@@ -1,23 +1,9 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef MakeMonsterIdleInDirection
-        .definelabel MakeMonsterIdleInDirection, 0x2305528
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ; .include "lib/GetPositionAdjacentTile.asm"
-    ; .include "lib/FindNearestSafeTileDirection.asm"
-    ; .include "lib/CanForceMoveToTile.asm"
-    ; .include "lib/MoveForwardOneTile.asm"
-    ; .include "lib/MoveForwardOneTileAnimation.asm"
-    ; .include "lib/GetTileTerrainInfo.asm"
-    ; .include "lib/GetEntityDirection.asm"
-    ; .include "lib/TryTerrainSplash.asm"
+.ifndef MakeMonsterIdleInDirection
+    .definelabel MakeMonsterIdleInDirection, 0x2305528
+.endif
 
 TryTerrainSplash:
     ;-----------------------------------------------------------------

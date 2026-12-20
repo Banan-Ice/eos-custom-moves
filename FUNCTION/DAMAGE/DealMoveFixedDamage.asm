@@ -1,25 +1,18 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef CalcDamageFixedWrapper
-        .definelabel CalcDamageFixedWrapper, 0x230DE68
-    .endif
-    .ifndef GetMoveType
-        .definelabel GetMoveType, 0x201390C
-    .endif
-    .ifndef GetMoveCategory
-        .definelabel GetMoveCategory, 0x2015270
-    .endif
-    .ifndef GetFaintReasonWrapper
-        .definelabel GetFaintReasonWrapper, 0x23258AC
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES
-;-----------------------------------------------------------------
-
-    ;.include "lib/DealMoveFixedDamage.asm"
+.ifndef CalcDamageFixedWrapper
+    .definelabel CalcDamageFixedWrapper, 0x230DE68
+.endif
+.ifndef GetMoveType
+    .definelabel GetMoveType, 0x201390C
+.endif
+.ifndef GetMoveCategory
+    .definelabel GetMoveCategory, 0x2015270
+.endif
+.ifndef GetFaintReasonWrapper
+    .definelabel GetFaintReasonWrapper, 0x23258AC
+.endif
 
 DealMoveFixedDamage:
     ;-----------------------------------------------------------------

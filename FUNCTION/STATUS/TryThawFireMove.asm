@@ -1,23 +1,15 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef GetMoveTypeForMonster
-        .definelabel GetMoveTypeForMonster, 0x2302CA8
-    .endif
-    .ifndef EndFrozenStatus
-        .definelabel EndFrozenStatus, 0x23086A4
-    .endif
-    .ifndef SetMessageLogGroupStartFlag
-        .definelabel SetMessageLogGroupStartFlag, 0x234BC24
-    .endif
-
-;-----------------------------------------------------------------
-; CUSTOM DEPENDENCIES (include once in the parent move)
-;-----------------------------------------------------------------
-
-    ; .include "lib/SendMessageCustom.asm"
-    ; .include "lib/TryThawFireMove.asm"
+.ifndef GetMoveTypeForMonster
+    .definelabel GetMoveTypeForMonster, 0x2302CA8
+.endif
+.ifndef EndFrozenStatus
+    .definelabel EndFrozenStatus, 0x23086A4
+.endif
+.ifndef SetMessageLogGroupStartFlag
+    .definelabel SetMessageLogGroupStartFlag, 0x234BC24
+.endif
 
 TryThawFireMove:
     ;-----------------------------------------------------------------
@@ -99,9 +91,9 @@ TryThawFireMove:
 
 .pool
 
-;-----------------------------------------------------------------
-; STRINGS
-;-----------------------------------------------------------------
+;-----------------------------------------------------------------;
+;                            STRING                               ;
+;-----------------------------------------------------------------;
 
 .align 4
 thaw_damage_table:

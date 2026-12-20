@@ -1,10 +1,9 @@
 ;-----------------------------------------------------------------
 ; NATIVE DEPENDENCIES (EU)
 ;-----------------------------------------------------------------
-
-    .ifndef DIRECTIONS_XY
-        .definelabel DIRECTIONS_XY, 0x2352328
-    .endif
+.ifndef DIRECTIONS_XY
+    .definelabel DIRECTIONS_XY, 0x2352328
+.endif
 
 GetAttackPosition:
     ;-----------------------------------------------------------------

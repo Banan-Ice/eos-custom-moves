@@ -1,4 +1,3 @@
-
 DealTargetFractionHPWithMessage:
     ;-----------------------------------------------------------------
     ; Deals a fraction of the target's current or maximum HP as fixed
@@ -24,7 +23,7 @@ DealTargetFractionHPWithMessage:
         mov r5,r1                  ; Division exponent
         mov r6,r2                  ; HP reference
         mov r7,r3                  ; Damage source
-        ldr r8,[sp,#24]           ; Custom message (5th argument)
+        ldr r8,[sp,#24]            ; Custom message (5th argument)
 
         ; Validate arguments
         cmp r4,#0

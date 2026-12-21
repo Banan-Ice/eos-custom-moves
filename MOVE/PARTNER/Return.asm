@@ -20,6 +20,8 @@
 .definelabel MoveStartAddress, 0x02330B74
 .definelabel MoveJumpAddress, 0x0233310C
 
+.definelabel HideTileGrid, 0x0233836C
+
 .create "./code_out.bin", 0x02330B74
         .org MoveStartAddress
         .area MaxSize
@@ -52,6 +54,7 @@ Return:
         mov r0,sp                   ; Four packed positions
         ldr r1,=return_preview_colors
         mov r2,#4
+        mov r3,#1
         bl HighlightTiles
 
         ; Ask the player whether to perform the Return movement.
@@ -62,7 +65,7 @@ Return:
         mov r4,r0                   ; 1 = Yes, 2 = No, 0 = Cancel
 
         ; Hide highlights, then restore the camera target.
-        bl HideTile
+        bl HideTileGrid
         ldr r0,[sp,#0x10]           ; Original camera target
         mov r1,#16                  ; Return slide duration
         bl RestoreCameraTarget

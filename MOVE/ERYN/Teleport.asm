@@ -2,7 +2,7 @@
 ; TELEPORT
 ; ---
 ; [Action]
-; Choose a free tile in the current room and teleport to it.
+; Choose a free tile in range 3 and teleport to it.
 ; Successful teleportation lowers the user's Attack and Sp.Attack by 1 stage.
 ; ---
 ; Target : User
@@ -29,10 +29,8 @@
 
 Teleport:
 
-        push {r4,lr}
-        sub sp,sp,#8
-
-        mov r4,#0                   ; Initial selection starts at the user.
+        push {lr}
+        sub sp,sp,#0xC 
 
     @@select_tile:
         ; Prompt on every attempt, including the first selection.
@@ -42,19 +40,32 @@ Teleport:
         mov r3,#0                   ; No message flags
         bl SendMessageCustom
 
-        ; r4 = 0 on first attempt, or pointer to the last selected XY.
+        ; Every attempt starts at the user's current tile.
         mov r0,r9                   ; User
-        mov r1,r4                   ; Optional starting position
-        bl SelectTile
+        mov r1,#0                   ; Origin = user's current position
+        mov r2,#3                   ; Square range
+        bl SelectTileInRange
         cmp r0,#0                   ; B: cancel / selection unavailable
         moveq r1,#1                 ; Preserve PP if selection was cancelled
         beq @@finish_move
 
-        str r1,[sp]                 ; Save selected packed X/Y (2 x int16).
-        cmp r2,#0                   ; r2 = occupying entity, or NULL
-        bne @@occupied
+        str r1,[sp]                 ; Selected packed X/Y (2 x int16).
 
-        ; A free tile was selected: try to warp.
+        ; Check 1: the selected tile must not be occupied by a monster.
+        cmp r2,#0                   ; r2 = occupying entity, or NULL
+        bne @@select_tile
+
+        ; Check 2: reject walls (including impassable walls).
+        mov r0,sp                   ; Selected position*
+        bl GetTileTerrainInfo
+        cmp r0,#0                   ; Invalid tile: retry as well
+        beq @@select_tile
+        cmp r1,#0                   ; TERRAIN_WALL = 0
+        beq @@select_tile
+        tst r2,#0x10                ; f_impassable_wall
+        bne @@select_tile
+
+        ; The selected tile is unoccupied and is not a wall: try to warp.
         mov r0,r9
         mov r1,sp                   ; Destination XY pointer
         mov r2,#1                   ; Resolve arrival effects
@@ -75,19 +86,13 @@ Teleport:
         mov r2,#2                   ; Both offensive stats
         mvn r3,#0                   ; -1 stage
         bl ModifyOffensiveStat
-        b @@end_move
-
-    @@occupied:
-        ; Restart at the last confirmed tile
-        mov r4,sp
-        b @@select_tile
 
     @@end_move:
         mov r1,#0                   ; Normal execution: consume PP
 
     @@finish_move:
-        add sp,sp,#8
-        pop {r4,lr}
+        add sp,sp,#0xC
+        pop {lr}
 
         mov r0,#0
         bl EndAction
@@ -99,13 +104,16 @@ Teleport:
 ;-----------------------------------------------------------------;
 
 .include "lib/SendMessageCustom.asm"
-.include "lib/SlideEntityToPos.asm"
-.include "lib/PointCameraToPos.asm"
-.include "lib/SelectTile.asm"
-.include "lib/IsEntityImmobilized.asm"
 .include "lib/GetTileTerrainInfo.asm"
 .include "lib/IsEdgeCutting.asm"
 .include "lib/CanForceMoveToTile.asm"
+.include "lib/CalculateRangeTiles.asm"
+.include "lib/HighlightTiles.asm"
+.include "lib/DrawRangeHighlights.asm"
+.include "lib/SlideEntityToPos.asm"
+.include "lib/PointCameraToPos.asm"
+.include "lib/SelectTileInRange.asm"
+.include "lib/IsEntityImmobilized.asm"
 .include "lib/CheckTileTriggers.asm"
 .include "lib/IsEntityAlive.asm"
 .include "lib/GetEntityDirection.asm"

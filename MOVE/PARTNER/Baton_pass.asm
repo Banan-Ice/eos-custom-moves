@@ -2,7 +2,7 @@
 ; BATON PASS
 ; ---
 ; [Bonus Action]
-; Selects a Pokemon in the room and swaps positions with it.
+; Selects a Pokemon in range 3 and swaps places with it.
 ; ---
 ; Target : User
 ; Range : User
@@ -32,9 +32,6 @@
 BatonPass:
 
         push {r4,lr}
-        sub sp,sp,#8               ; Selected XY + 4-byte alignment padding
-
-        mov r4,#0                   ; First selection starts at the user.
 
     @@select_tile:
         ; Prompt before each attempt.
@@ -44,19 +41,20 @@ BatonPass:
         mov r3,#0                   ; No message flags
         bl SendMessageCustom
 
-        ; Select a tile. Restart at the last confirmed tile if rejected.
+        ; Every attempt starts at the user's current tile.
         mov r0,r9                   ; User
-        mov r1,r4                   ; Optional starting position (0 or sp)
-        bl SelectTile
+        mov r1,#0                   ; Origin = user's current position
+        mov r2,#3                   ; Square range
+        bl SelectTileInRange
         cmp r0,#0                   ; B: cancel / selection unavailable
         moveq r1,#1                 ; Preserve PP if selection was cancelled
         beq @@finish_move
 
-        str r1,[sp]                 ; Preserve selected packed X/Y.
-        cmp r2,#0                   ; Reject empty tiles.
-        beq @@invalid_target
-        cmp r2,r9                   ; Reject the user itself.
-        beq @@invalid_target
+        ; Accept only another Pokemon. Empty tiles and the user restart.
+        cmp r2,#0                   ; r2 = selected occupant (or NULL)
+        beq @@select_tile
+        cmp r2,r9                   ; Reject the user itself
+        beq @@select_tile
 
         ; Preserve the selected entity across animation calls.
         mov r4,r2
@@ -81,15 +79,10 @@ BatonPass:
         bl SwapWithEntity
         b @@end_move
 
-    @@invalid_target:
-        mov r4,sp                   ; Restart on the last selected tile.
-        b @@select_tile
-
     @@end_move:
         mov r1,#0                   ; Normal execution: consume PP
 
     @@finish_move:
-        add sp,sp,#8
         pop {r4,lr}
 
         mov r0,#0      
@@ -104,11 +97,14 @@ BatonPass:
 .include "lib/SendMessageCustom.asm"
 .include "lib/SlideEntityToPos.asm"
 .include "lib/PointCameraToPos.asm"
-.include "lib/SelectTile.asm"
 .include "lib/IsEntityImmobilized.asm"
 .include "lib/GetTileTerrainInfo.asm"
 .include "lib/IsEdgeCutting.asm"
 .include "lib/CanForceMoveToTile.asm"
+.include "lib/CalculateRangeTiles.asm"
+.include "lib/HighlightTiles.asm"
+.include "lib/DrawRangeHighlights.asm"
+.include "lib/SelectTileInRange.asm"
 .include "lib/CheckTileTriggers.asm"
 .include "lib/IsEntityAlive.asm"
 .include "lib/GetEntityDirection.asm"
